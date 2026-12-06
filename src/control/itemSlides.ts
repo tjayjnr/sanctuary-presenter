@@ -25,6 +25,8 @@ export function itemTitle(item: ServiceItem, lib: Library): string {
       return lib.settings.giving?.title || 'Giving';
     case 'trivia':
       return item.title || 'Bible trivia';
+    case 'camera':
+      return item.label || 'Camera';
     case 'header':
       return item.title;
   }
@@ -124,6 +126,8 @@ export function buildSlidesSync(item: ServiceItem, lib: Library, bible?: BibleDa
         .map((text, i) => ({ id: `${item.id}-${i}`, kind: 'text' as const, text, label: `Slide ${i + 1}` }));
     case 'giving':
       return [{ id: item.id, kind: 'giving', label: 'Giving', giving: structuredClone(lib.settings.giving) }];
+    case 'camera':
+      return [{ id: item.id, kind: 'camera', label: item.label || 'Camera', camera: { deviceId: item.deviceId, label: item.label } }];
     case 'trivia': {
       // Each question gets two slides: the question, then the answer (shown only when the operator moves on to it).
       const qs = item.questionIds.map((id) => findTrivia(id, lib)).filter((q): q is TriviaQuestion => !!q);

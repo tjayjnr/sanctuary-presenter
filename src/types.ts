@@ -5,13 +5,16 @@ export type VAlign = 'top' | 'middle' | 'bottom';
 export type MotionKind = 'aurora' | 'waves' | 'bokeh' | 'stars' | 'rays' | 'embers' | 'flow' | 'clouds' | 'ribbons' | 'snow' | 'grid' | 'leaks' | 'cross';
 
 export interface ThemeBackground {
-  type: 'color' | 'gradient' | 'image' | 'video' | 'motion';
+  type: 'color' | 'gradient' | 'image' | 'video' | 'motion' | 'camera';
   color: string;
   /** Up to three colours used by gradients and motion backgrounds. */
   colors: string[];
   angle: number;
   url?: string;
   motion?: MotionKind;
+  /** Camera background: which camera (device id) and its name. */
+  deviceId?: string;
+  deviceLabel?: string;
   /** 0..1 darkening layer over images/videos so text stays readable. */
   overlay: number;
   blur: number;
@@ -46,7 +49,7 @@ export interface Theme {
 
 export interface Slide {
   id: string;
-  kind: 'text' | 'scripture' | 'media' | 'countdown' | 'blank' | 'giving' | 'trivia';
+  kind: 'text' | 'scripture' | 'media' | 'countdown' | 'blank' | 'giving' | 'trivia' | 'camera';
   text?: string;
   label?: string;
   reference?: string;
@@ -62,6 +65,7 @@ export interface Slide {
   /** Giving slides: a copy of the giving details at the time the slide was built. */
   giving?: GivingInfo;
   trivia?: TriviaSlide;
+  camera?: { deviceId: string; label: string };
 }
 
 export interface TriviaQuestion {
@@ -173,6 +177,7 @@ export type ServiceItem =
   | { id: string; type: 'slides'; title: string; body: string; themeId?: string; style?: TextStyle; notes?: string; logo?: boolean }
   | { id: string; type: 'giving'; themeId?: string; style?: TextStyle; notes?: string; logo?: boolean }
   | { id: string; type: 'trivia'; title: string; questionIds: string[]; themeId?: string; style?: TextStyle; notes?: string; logo?: boolean }
+  | { id: string; type: 'camera'; deviceId: string; label: string; notes?: string; logo?: boolean }
   | { id: string; type: 'header'; title: string; notes?: string; logo?: boolean };
 
 export interface Service {

@@ -78,6 +78,10 @@ export function Background({ theme, still, muted = true }: { theme: Theme; still
     style = { background: '#000' };
     inner = <video className="bg-media" src={b.url} autoPlay loop muted={muted} playsInline style={{ filter: b.blur ? `blur(${b.blur}px)` : undefined }} />;
   }
+  if (b.type === 'camera') {
+    style = { background: '#000' };
+    inner = still ? <CameraPlaceholder label={b.deviceLabel ?? 'Camera'} /> : <CameraFeed deviceId={b.deviceId ?? ''} className="bg-media" />;
+  }
   if (b.type === 'motion') {
     style = { background: c0 };
     const m = b.motion ?? 'aurora';
@@ -390,7 +394,7 @@ export function SlideCanvas({ slide, theme, black, hideText, timer, still, muted
   if (!theme) return <div className="slide-root" style={{ background: '#000' }} />;
   const lower = forceLowerThird || theme.layout === 'lowerThird';
   const pad = theme.padding;
-  const isMedia = slide?.kind === 'media' && slide.media;
+  const isMedia = (slide?.kind === 'media' && slide.media) || slide?.kind === 'camera';
   const hasText = slide && (slide.kind === 'text' || slide.kind === 'scripture') && slide.text;
   // Lower thirds sit on a transparent/keyable background for livestream overlays.
   const bgTheme = forceLowerThird ? { ...theme, bg: { ...theme.bg, type: 'color' as const, color: '#00ff00' } } : theme;
@@ -404,7 +408,9 @@ export function SlideCanvas({ slide, theme, black, hideText, timer, still, muted
   return (
     <div className="slide-root">
       {!isMedia && <Background theme={bgTheme} still={still} muted />}
+      {slide?.kind === 'camera' && slide.camera && (still ? <CameraPlaceholder label={slide.camera.label} /> : <CameraFeed deviceId={slide.camera.deviceId} className="slide-media" />)}
       {isMedia &&
+        slide?.kind === 'media' &&
         (slide!.media!.kind === 'video' ? (
           <VideoEl url={slide!.media!.url} loop={slide!.media!.loop} muted={muted} playing={video?.playing ?? true} seq={video?.seq ?? 0} fit={slide!.media!.fit ?? 'contain'} />
         ) : (
@@ -442,6 +448,41 @@ export function SlideCanvas({ slide, theme, black, hideText, timer, still, muted
       {!hideText && showFooter && slide?.footer && !lower && <div className="slide-footer">{slide.footer}</div>}
       {showLogo && <LogoBug b={branding!} />}
       {black && <div className="slide-black" />}
+    </div>
+  );
+}
+
+/** Live picture from a camera or capture card. Each window opens the camera itself. */
+export function CameraFeed({ deviceId, className }: { deviceId: string; className?: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [err, setErr] = useState('');
+  useEffect(() => {
+    let stream: MediaStream | null = null;
+    let alive = true;
+    navigator.mediaDevices
+      ?.getUserMedia({ audio: false, video: { deviceId: deviceId ? { exact: deviceId } : undefined, width: { ideal: 1920 }, height: { ideal: 1080 } } })
+      .then((s) => {
+        if (!alive) return s.getTracks().forEach((t) => t.stop());
+        stream = s;
+        if (ref.current) ref.current.srcObject = s;
+      })
+      .catch((e) => setErr(e.name === 'NotFoundError' || e.name === 'OverconstrainedError' ? 'Camera not found' : 'Camera blocked or busy'));
+    return () => {
+      alive = false;
+      stream?.getTracks().forEach((t) => t.stop());
+    };
+  }, [deviceId]);
+  if (err) return <div className="camera-ph">{err}</div>;
+  return <video ref={ref} className={className} autoPlay muted playsInline style={{ objectFit: 'cover' }} />;
+}
+
+function CameraPlaceholder({ label }: { label: string }) {
+  return (
+    <div className="camera-ph">
+      <svg width="140" height="140" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+        <path d="M23 7l-7 5 7 5V7zM1 5h15v14H1z" />
+      </svg>
+      <span>{label}</span>
     </div>
   );
 }

@@ -19,7 +19,7 @@ const ICON: Record<ServiceItem['type'], string> = {
   media: 'image',
   countdown: 'clock',
   slides: 'layers',
-  giving: 'gift', trivia: 'help',
+  giving: 'gift', trivia: 'help', camera: 'video',
   header: 'text',
 };
 

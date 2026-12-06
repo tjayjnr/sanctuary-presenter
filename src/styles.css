@@ -676,3 +676,5 @@ code.copy { display: block; margin: 6px 0; padding: 6px 8px; border-radius: 6px;
 .mic-level { width: 60px; height: 6px; border-radius: 3px; background: var(--bg4); overflow: hidden; }
 .mic-level span { display: block; height: 100%; background: var(--ok); transition: width .1s; }
 .detect-interim { color: var(--muted); font-style: italic; font-size: 12px; padding: 4px 2px 0; }
+
+.camera-ph { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; color: rgba(255,255,255,.55); font: 600 54px/1.2 Inter, 'Segoe UI', sans-serif; background: radial-gradient(circle, #23262e, #0b0c10); }

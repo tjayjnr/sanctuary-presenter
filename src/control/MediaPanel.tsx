@@ -109,6 +109,7 @@ export function MediaPanel() {
             ))}
           </div>
         )}
+        <Cameras />
         {sounds.length > 0 && (
           <>
             <div className="group-label">Music & audio (plays from this computer)</div>
@@ -164,5 +165,70 @@ export function MediaPanel() {
         />
       </div>
     </div>
+  );
+}
+
+/** Cameras and capture cards: show one full screen, or use it behind lyrics as a theme background. */
+function Cameras() {
+  const ctl = useCtl();
+  const lib = useLib();
+  const [cams, setCams] = useState<MediaDeviceInfo[] | null>(null);
+  const [err, setErr] = useState('');
+  const find = async () => {
+    setErr('');
+    try {
+      // Asking once lets the computer tell us the camera names.
+      const s = await navigator.mediaDevices.getUserMedia({ video: true });
+      s.getTracks().forEach((t) => t.stop());
+    } catch {
+      /* names may be hidden; still list what we can */
+    }
+    try {
+      const all = await navigator.mediaDevices.enumerateDevices();
+      const v = all.filter((d) => d.kind === 'videoinput');
+      setCams(v);
+      if (!v.length) setErr('No cameras found. Plug in a webcam or capture card and try again.');
+    } catch {
+      setErr('Could not look for cameras.');
+    }
+  };
+  const item = (c: MediaDeviceInfo, i: number): ServiceItem => ({ id: `cam-${c.deviceId || i}`, type: 'camera', deviceId: c.deviceId, label: c.label || `Camera ${i + 1}` });
+  const makeTheme = (c: MediaDeviceInfo, i: number) => {
+    const base = resolveTheme(lib.settings.songThemeId, lib.themes, lib.settings.songThemeId);
+    const label = c.label || `Camera ${i + 1}`;
+    update((d) => {
+      d.themes.unshift({ ...structuredClone(base), id: uid('th_'), builtIn: false, name: `${label} (live camera)`, bg: { ...base.bg, type: 'camera', deviceId: c.deviceId, deviceLabel: label, overlay: 0.35 } });
+    });
+    toast(`Created theme "${label} (live camera)"; pick it in Backgrounds to put lyrics over the camera`);
+  };
+  return (
+    <>
+      <div className="group-label">Cameras and capture cards</div>
+      {!cams && (
+        <button className="btn sm" style={{ margin: '0 8px 8px' }} onClick={find}>
+          <Icon name="video" /> Find cameras
+        </button>
+      )}
+      {err && <div className="hint-line">{err}</div>}
+      {cams?.map((c, i) => (
+        <div key={c.deviceId || i} className="row" onClick={() => (ctl.select(item(c, i), false), ctl.toPreview(item(c, i), 0, false))} onDoubleClick={() => ctl.toLive(item(c, i), 0, false)} title="Click to preview, double-click to go live">
+          <Icon name="video" />
+          <span className="row-title">{c.label || `Camera ${i + 1}`}</span>
+          <span className="row-actions">
+            <button className="icon-btn sm" title="Add to service" onClick={(e) => (e.stopPropagation(), ctl.addToService({ ...item(c, i), id: uid('it_') }))}>
+              <Icon name="plus" size={14} />
+            </button>
+            <button className="icon-btn sm" title="Make a theme with this camera behind the words" onClick={(e) => (e.stopPropagation(), makeTheme(c, i))}>
+              <Icon name="palette" size={14} />
+            </button>
+          </span>
+        </div>
+      ))}
+      {cams && cams.length > 0 && (
+        <button className="btn xs" style={{ margin: '2px 8px 8px' }} onClick={find}>
+          Refresh
+        </button>
+      )}
+    </>
   );
 }

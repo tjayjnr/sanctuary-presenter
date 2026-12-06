@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#16161a" />
+<title>Sanctuary Remote</title>
+<style>
+  :root { --bg: #16161a; --bg2: #1f1f24; --bg3: #2a2a30; --line: #34343b; --text: #f2f2f5; --muted: #9a9aa3; --accent: #2f7cf6; --live: #e5484d; --ok: #2fbf71; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.4 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  body { padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); min-height: 100vh; display: flex; flex-direction: column; }
+  header { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--line); background: var(--bg2); position: sticky; top: 0; z-index: 2; }
+  header h1 { font-size: 16px; margin: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+  .dot.on { background: var(--ok); }
+  nav { display: flex; background: var(--bg2); border-bottom: 1px solid var(--line); }
+  nav button { flex: 1; background: none; border: 0; color: var(--muted); padding: 11px 0; font: inherit; font-size: 14px; border-bottom: 2px solid transparent; }
+  nav button.on { color: var(--text); border-color: var(--accent); }
+  main { flex: 1; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+  .card { background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+  .label { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; display: flex; gap: 8px; align-items: center; }
+  .label .live { background: var(--live); color: #fff; border-radius: 4px; padding: 1px 6px; }
+  .slide-text { font-size: 19px; white-space: pre-wrap; min-height: 80px; }
+  .next-text { font-size: 15px; color: var(--muted); white-space: pre-wrap; }
+  .big { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .big button { height: 92px; font-size: 22px; font-weight: 700; border-radius: 14px; border: 0; color: #fff; background: var(--bg3); }
+  .big button.go { background: var(--accent); }
+  .row { display: flex; gap: 8px; }
+  .row button, .btn { flex: 1; padding: 12px 8px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg3); color: var(--text); font: inherit; font-size: 14px; font-weight: 600; }
+  .row button.on { background: var(--live); border-color: var(--live); color: #fff; }
+  .slides { display: flex; flex-direction: column; gap: 6px; }
+  .slides button, .items button { text-align: left; width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg3); color: var(--text); font: inherit; font-size: 14px; white-space: pre-wrap; }
+  .slides button.cur, .items button.cur { border-color: var(--live); box-shadow: inset 3px 0 0 var(--live); }
+  .slides b, .items b { display: block; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 2px; }
+  .items .hdr { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin: 10px 2px 2px; letter-spacing: .08em; }
+  input, textarea { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg3); color: var(--text); font: inherit; }
+  .pin { max-width: 340px; margin: 60px auto; text-align: center; display: flex; flex-direction: column; gap: 14px; padding: 0 20px; }
+  .pin input { font-size: 28px; text-align: center; letter-spacing: .3em; }
+  .err { color: #ff7a7a; min-height: 1.4em; }
+  .muted { color: var(--muted); font-size: 14px; }
+  .hidden { display: none !important; }
+  .timer { font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<div id="login" class="pin hidden">
+  <h2>Sanctuary Remote</h2>
+  <p class="muted">Type the 6-digit PIN shown in the app under Phone remote.</p>
+  <input id="pinInput" inputmode="numeric" maxlength="6" autocomplete="one-time-code" />
+  <button class="btn" id="pinGo">Connect</button>
+  <div class="err" id="pinErr"></div>
+</div>
+<div id="app" class="hidden" style="display:flex;flex-direction:column;flex:1">
+  <header><span class="dot" id="dot"></span><h1 id="svcName">Sanctuary</h1></header>
+  <nav>
+    <button data-tab="live" class="on">Live</button>
+    <button data-tab="items">Service</button>
+    <button data-tab="notes">Notes</button>
+    <button data-tab="stage">Stage</button>
+  </nav>
+  <main>
+    <section data-view="live">
+      <div class="card">
+        <div class="label"><span class="live">LIVE</span><span id="liveTitle">Nothing live</span><span id="liveCount" style="margin-left:auto"></span></div>
+        <div class="slide-text" id="liveText"></div>
+      </div>
+      <div class="card"><div class="label">Next</div><div class="next-text" id="nextText"></div></div>
+      <div class="big"><button id="prev">‹ Back</button><button id="next" class="go">Next ›</button></div>
+      <div class="row"><button id="black">Black</button><button id="hideText">Hide text</button><button id="clear">Clear</button></div>
+      <div class="card" id="previewCard"><div class="label">Preview <span id="pvTitle"></span></div><button class="btn" id="pvGo" style="width:100%">Send preview live</button></div>
+      <div class="card"><div class="label">Slides</div><div class="slides" id="slides"></div></div>
+    </section>
+    <section data-view="items" class="hidden"><div class="items" id="items"></div></section>
+    <section data-view="notes" class="hidden">
+      <div class="card"><div class="label">Sermon notes <span id="notesPage" style="margin-left:auto"></span></div><div class="slide-text" id="notesText"></div></div>
+      <div class="big"><button id="notesPrev">‹ Page</button><button id="notesNext" class="go">Page ›</button></div>
+    </section>
+    <section data-view="stage" class="hidden">
+      <div class="card"><div class="label">Countdown</div><div class="timer" id="timer">–</div><div class="muted" id="timerLabel"></div></div>
+      <div class="card">
+        <div class="label">Message on the stage display</div>
+        <textarea id="stageMsg" rows="3" placeholder="e.g. 5 minutes left, wrap up"></textarea>
+        <div class="row" style="margin-top:8px"><button id="stageSend">Send</button><button id="stageClear">Clear</button></div>
+        <p class="muted" id="stageNow"></p>
+      </div>
+    </section>
+  </main>
+</div>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  let pin = localStorage.getItem('sp-pin') || '';
+  let st = {};
+  let es = null;
+  const el = (tag, props = {}, kids = []) => { const e = document.createElement(tag); Object.assign(e, props); for (const k of kids) e.append(k); return e; };
+
+  async function cmd(c) {
+    if (navigator.vibrate) navigator.vibrate(15);
+    const r = await fetch('/api/cmd', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Pin': pin }, body: JSON.stringify(c) }).catch(() => null);
+    if (r && r.status === 401) logout('PIN no longer valid');
+  }
+  function logout(msg) { if (es) es.close(); es = null; localStorage.removeItem('sp-pin'); pin = ''; $('app').classList.add('hidden'); $('login').classList.remove('hidden'); $('pinErr').textContent = msg || ''; }
+  function connect() {
+    if (es) es.close();
+    es = new EventSource('/api/events?pin=' + encodeURIComponent(pin));
+    es.onopen = () => { $('dot').classList.add('on'); localStorage.setItem('sp-pin', pin); $('login').classList.add('hidden'); $('app').classList.remove('hidden'); };
+    es.onmessage = (e) => { st = JSON.parse(e.data || '{}'); render(); };
+    es.onerror = async () => {
+      $('dot').classList.remove('on');
+      const r = await fetch('/api/cmd', { method: 'POST', headers: { 'X-Pin': pin }, body: '{}' }).catch(() => null);
+      if (r && r.status === 401) { const j = await r.json().catch(() => ({})); logout(j.error || 'Wrong PIN'); }
+    };
+  }
+  function fmt(sec) { const s = Math.max(0, Math.round(sec)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+  function render() {
+    $('svcName').textContent = (st.service && st.service.name) || 'Sanctuary';
+    const L = st.live;
+    $('liveTitle').textContent = L ? L.title : 'Nothing live';
+    $('liveCount').textContent = L ? (L.index + 1) + ' / ' + L.slides.length : '';
+    $('liveText').textContent = L ? (L.slides[L.index] && L.slides[L.index].text) || '' : '';
+    $('nextText').textContent = L && L.slides[L.index + 1] ? L.slides[L.index + 1].text : (L ? 'End of ' + L.title : '');
+    $('black').classList.toggle('on', !!(st.flags && st.flags.black));
+    $('hideText').classList.toggle('on', !!(st.flags && st.flags.hideText));
+    $('previewCard').classList.toggle('hidden', !st.preview);
+    $('pvTitle').textContent = st.preview ? st.preview.title : '';
+    const sl = $('slides'); sl.replaceChildren();
+    (L ? L.slides : []).forEach((s, i) => sl.append(el('button', { className: i === L.index ? 'cur' : '', onclick: () => cmd({ type: 'goto', index: i }) }, [el('b', { textContent: s.label || 'Slide ' + (i + 1) }), s.text || ''])));
+    const it = $('items'); it.replaceChildren();
+    for (const x of (st.service && st.service.items) || []) {
+      if (x.header) { it.append(el('div', { className: 'hdr', textContent: x.title })); continue; }
+      it.append(el('button', { className: L && L.itemId === x.id ? 'cur' : '', onclick: () => cmd({ type: 'item', itemId: x.id }) }, [el('b', { textContent: x.kind }), x.title]));
+    }
+    const n = st.notes;
+    $('notesText').textContent = n && n.pages && n.pages.length ? n.pages[n.page] || '' : 'No sermon notes for this service.';
+    $('notesPage').textContent = n && n.pages && n.pages.length ? (n.page + 1) + ' / ' + n.pages.length + (n.on ? ' · on stage' : ' · not on stage') : '';
+    $('stageNow').textContent = st.stageMessage ? 'Showing: ' + st.stageMessage : '';
+  }
+  setInterval(() => {
+    const t = st.timer;
+    if (!t) return;
+    const rem = t.running && t.endsAt ? (t.endsAt - Date.now()) / 1000 : t.remaining;
+    $('timer').textContent = fmt(rem);
+    $('timerLabel').textContent = (t.running ? 'Running' : 'Stopped') + (t.label ? ' · ' + t.label : '');
+  }, 500);
+  document.querySelectorAll('nav button').forEach((b) => b.onclick = () => {
+    document.querySelectorAll('nav button').forEach((x) => x.classList.toggle('on', x === b));
+    document.querySelectorAll('[data-view]').forEach((v) => v.classList.toggle('hidden', v.dataset.view !== b.dataset.tab));
+  });
+  $('next').onclick = () => cmd({ type: 'next' });
+  $('prev').onclick = () => cmd({ type: 'prev' });
+  $('black').onclick = () => cmd({ type: 'black' });
+  $('hideText').onclick = () => cmd({ type: 'hideText' });
+  $('clear').onclick = () => cmd({ type: 'clear' });
+  $('pvGo').onclick = () => cmd({ type: 'previewToLive' });
+  $('notesNext').onclick = () => cmd({ type: 'notesPage', dir: 1 });
+  $('notesPrev').onclick = () => cmd({ type: 'notesPage', dir: -1 });
+  $('stageSend').onclick = () => cmd({ type: 'stageMessage', text: $('stageMsg').value });
+  $('stageClear').onclick = () => { $('stageMsg').value = ''; cmd({ type: 'stageMessage', text: '' }); };
+  $('pinGo').onclick = () => { pin = $('pinInput').value.trim(); $('pinErr').textContent = ''; connect(); };
+  $('pinInput').onkeydown = (e) => e.key === 'Enter' && $('pinGo').onclick();
+  const fromUrl = new URLSearchParams(location.search).get('pin');
+  if (fromUrl) { pin = fromUrl; history.replaceState(null, '', '/'); }
+  if (pin) connect(); else $('login').classList.remove('hidden');
+})();
+</script>
+</body>
+</html>

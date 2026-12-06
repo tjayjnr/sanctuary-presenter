@@ -12,6 +12,8 @@ import { MusicPanel } from './MusicPanel';
 import { TriviaPanel } from './TriviaPanel';
 import { DesignsPanel } from './designer/DesignsPanel';
 import { PlanPanel } from './planner/PlanPanel';
+import { RemoteDialog } from './RemoteDialog';
+import { useRemoteBridge } from './remote';
 import { usePlanReminders } from './planner/Planner';
 import { SlideGrid } from './SlideGrid';
 import { Bin } from './Bin';
@@ -99,6 +101,7 @@ export function ControlApp() {
   const [notesOn, setNotesOn] = useState(false);
   const [notesPage, setNotesPage] = useState(0);
   const [outputsOpen, setOutputsOpen] = useState(false);
+  const [remoteOpen, setRemoteOpen] = useState(false);
   const [appearanceOpen, setAppearanceOpen] = useState(false);
   const [brandingOpen, setBrandingOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
@@ -347,6 +350,7 @@ export function ControlApp() {
     branding: logoOn ? branding : null,
   };
 
+  useRemoteBridge(ctl, lib);
   const svc = lib.services.find((s) => s.id === lib.currentServiceId);
   const tabs: { id: Tab; label: string; icon: string; key: string }[] = [
     { id: 'service', label: 'Show', icon: 'list', key: 'F1' },
@@ -402,6 +406,10 @@ export function ControlApp() {
             <button className="tool" onClick={() => setOutputsOpen(true)} title="Screens and outputs">
               <Icon name="monitor" size={19} />
               <span>Screens</span>
+            </button>
+            <button className="tool" onClick={() => setRemoteOpen(true)} title="Control slides from a phone on the church Wi-Fi">
+              <Icon name="phone" size={19} />
+              <span>Remote</span>
             </button>
           </div>
           <div className="tool-group">
@@ -474,6 +482,7 @@ export function ControlApp() {
         {aboutOpen && <AboutDialog updates={updates} onClose={() => setAboutOpen(false)} />}
         {brandingOpen && <BrandingDialog onClose={() => setBrandingOpen(false)} />}
         {appearanceOpen && <AppearanceDialog onClose={() => setAppearanceOpen(false)} />}
+        {remoteOpen && <RemoteDialog onClose={() => setRemoteOpen(false)} />}
         {outputsOpen && <OutputsDialog outputs={outputs} onClose={() => setOutputsOpen(false)} />}
         <Toasts />
       </div>

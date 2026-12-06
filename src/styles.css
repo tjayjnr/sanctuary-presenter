@@ -809,3 +809,11 @@ code.copy { display: block; margin: 6px 0; padding: 6px 8px; border-radius: 6px;
 .btn.wide { width: 100%; justify-content: center; }
 .planner .seg button { white-space: nowrap; }
 .plan-person a.btn { color: var(--text); }
+
+/* ---------- Phone remote ---------- */
+.remote-dialog .big-toggle { font-size: 15px; font-weight: 600; margin: 12px 0; }
+.remote-on { display: flex; gap: 18px; align-items: flex-start; }
+.remote-qr { width: 200px; height: 200px; border-radius: 8px; background: #fff; flex: none; }
+.remote-info { flex: 1; min-width: 0; }
+.remote-url { display: block; font-size: 14px; padding: 6px 8px; background: var(--bg3); border-radius: 6px; margin-bottom: 4px; user-select: all; }
+.remote-pin { font-size: 32px; font-weight: 800; letter-spacing: .25em; font-variant-numeric: tabular-nums; }

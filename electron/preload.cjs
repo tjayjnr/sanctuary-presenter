@@ -65,3 +65,16 @@ contextBridge.exposeInMainWorld('spPresent', {
   convert: (file) => ipcRenderer.invoke('present:convert', file),
   saveBytes: (name, bytes) => ipcRenderer.invoke('media:saveBytes', name, bytes),
 });
+
+// Phone remote: a LAN web page that can move slides. Off until switched on.
+contextBridge.exposeInMainWorld('spRemote', {
+  status: () => ipcRenderer.invoke('remote:status'),
+  start: (port) => ipcRenderer.invoke('remote:start', port),
+  stop: () => ipcRenderer.invoke('remote:stop'),
+  push: (state) => ipcRenderer.send('remote:state', state),
+  onCommand: (cb) => {
+    const fn = (_e, c) => cb(c);
+    ipcRenderer.on('remote:cmd', fn);
+    return () => ipcRenderer.removeListener('remote:cmd', fn);
+  },
+});

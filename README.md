@@ -41,6 +41,16 @@ The desktop app checks for updates on start-up (✦ menu → Check for updates).
 - **Media:** pictures, fliers and videos show full screen; music files play from the operator PC.
 - **AI assistant** (**Assistant** button or **Ctrl+K**): a side panel that works like an AI coding assistant, but for your service. Type what you need ("build next Sunday's service with three hymns about grace and Psalm 23", "make a calm communion theme and use it for all songs", "design a flier for youth night") and it does the work in the app with its tools, showing each step. **Auto** mode makes changes straight away; **Ask first** asks before each change. Going live and deleting always ask. Every request can be undone with one click. Uses your own Claude (Anthropic) or ChatGPT (OpenAI) API key; in the desktop app keys are encrypted by Windows and calls are made from the main process, in the web version keys stay in that browser. Design studios for fliers, themes, lyrics and sermons are one click away in the panel.
 
+- **Plan** (toolbar): team roster with roles and phone numbers, who is serving each week (asked / yes / no), to-do lists with desktop reminders, a weekly "plan the service" nudge, and ready-made reminder messages for WhatsApp, text or email. **Service archive** saves each past service (order, songs, scriptures, sermon notes, team) to any folder, such as your Google Drive folder, or straight to Google Drive.
+- **Design**: flier and graphics designer with templates, text, shapes, pictures and the church logo. Sizes for the screen, social posts, stories and print. Download as PNG or add straight to the service.
+- **Kids**: bright kids themes, a memory verse game, an easy Bible quiz, fun countdowns, and a simple mode with big buttons for young volunteers.
+- **Remote**: control slides from any phone on the church Wi‑Fi (PIN protected).
+- **Livestream**: Screens → Livestream overlay gives OBS/vMix a see-through browser source (lyrics lower third or full slides).
+- **Live captions**: what the preacher says appears on screen, optionally translated into another language (uses your AI key).
+- **Band** (toolbar): a separate window for the worship team with click, pads that follow the song key, and loops (including highlife and afrobeat). Tempo is manual (type or tap) or automatic (listens to the room). Silent until you switch it on.
+- **Lights**: stage lighting over Art-Net or sACN, with scenes and fades that can follow the service (USB DMX works through QLC+).
+- **Songs → Usage report**: which songs were shown and how often, for CCLI reporting, as a spreadsheet.
+
 Your library is saved in `%APPDATA%\Sanctuary Presenter\library.json` (with a `.bak` backup), and imported media in the `media` folder next to it.
 
 ## Project layout
@@ -57,7 +67,7 @@ public/bibles/   compact Bible JSON (regenerate with scripts/prepare-bibles.mjs)
 
 ## Roadmap
 
-See PLAN.md. Next: microphone verse detection, camera inputs, PowerPoint/PDF import, slide & flier designer, weekly planner with reminders, Spotify playback control.
+See PLAN.md. Still to come: Apple Music, cloud sync between computers.
 
 ## Data credits
 

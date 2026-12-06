@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import type { Branding, GivingInfo, LiveState, Slide, Theme, TriviaSlide } from '../types';
+import type { Branding, GivingInfo, LiveState, ScreenAlert, Slide, Theme, TriviaSlide } from '../types';
 import QRCode from 'qrcode';
 import { timerRemaining } from '../lib/live';
 import { fmtTime } from '../lib/util';
@@ -387,10 +387,11 @@ export interface SlideViewProps {
   branding?: Branding | null;
   /** Show the words of Jesus in red. */
   redLetter?: boolean;
+  alert?: ScreenAlert | null;
 }
 
 /** Renders one slide on a 1920x1080 canvas. Used by thumbnails, preview/live monitors and outputs. */
-export function SlideCanvas({ slide, theme, black, hideText, timer, still, muted = true, video, forceLowerThird, showFooter = true, branding, redLetter }: SlideViewProps) {
+export function SlideCanvas({ slide, theme, black, hideText, timer, still, muted = true, video, forceLowerThird, showFooter = true, branding, redLetter, alert }: SlideViewProps) {
   if (!theme) return <div className="slide-root" style={{ background: '#000' }} />;
   const lower = forceLowerThird || theme.layout === 'lowerThird';
   const pad = theme.padding;
@@ -448,8 +449,27 @@ export function SlideCanvas({ slide, theme, black, hideText, timer, still, muted
       {!hideText && showFooter && slide?.footer && !lower && <div className="slide-footer">{slide.footer}</div>}
       {showLogo && <LogoBug b={branding!} />}
       {black && <div className="slide-black" />}
+      {alert?.text && <AlertOverlay a={alert} />}
     </div>
   );
+}
+
+function AlertOverlay({ a }: { a: ScreenAlert }) {
+  if (a.style === 'full')
+    return (
+      <div className={`alert-full ${a.tone}`}>
+        <div>{a.text}</div>
+      </div>
+    );
+  if (a.style === 'ticker')
+    return (
+      <div className={`alert-ticker ${a.tone}`}>
+        <div className="alert-ticker-run" style={{ animationDuration: `${Math.max(14, a.text.length * 0.28)}s` }}>
+          {a.text}
+        </div>
+      </div>
+    );
+  return <div className={`alert-banner ${a.tone}`}>{a.text}</div>;
 }
 
 /** Live picture from a camera or capture card. Each window opens the camera itself. */

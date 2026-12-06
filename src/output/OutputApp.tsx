@@ -48,6 +48,7 @@ export function OutputApp() {
         forceLowerThird={cfg?.lowerThird}
         branding={s.branding}
         redLetter={s.redLetter}
+        alert={s.alert}
         className="output-stage"
       />
     </div>

@@ -346,6 +346,19 @@ function ItemEditor({ item, isNew, onClose, onSave }: { item: ServiceItem; isNew
           </select>
         </label>
       )}
+      {(it.type === 'slides' || it.type === 'deck') && (
+        <label className="field">
+          <span>When live, change slides by themselves (announcement loop)</span>
+          <select value={it.loop ?? 0} onChange={(e) => set({ loop: Number(e.target.value) || undefined } as Partial<ServiceItem>)}>
+            <option value={0}>No, I will click</option>
+            {[5, 8, 10, 15, 20, 30, 60].map((n) => (
+              <option key={n} value={n}>
+                Every {n} seconds, then start again
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       {it.type !== 'header' && it.type !== 'media' && it.type !== 'countdown' && (
         <label className="field">
           <span>Church logo on these slides</span>

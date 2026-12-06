@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import type { Branding, LiveState, TextStyle, ServiceItem, Slide, Theme, TimerState } from '../types';
+import type { Branding, LiveState, ScreenAlert, TextStyle, ServiceItem, Slide, Theme, TimerState } from '../types';
 import { getLib, update, useLib } from '../lib/store';
 import { createLiveBus, emptyLive } from '../lib/live';
 import { buildSlides, itemTheme, itemTitle } from './itemSlides';
@@ -15,6 +15,7 @@ import { Bin } from './Bin';
 import { DEFAULT_SIZES, startDrag, usePanelSizes } from './layout';
 import { Monitors } from './Monitors';
 import { TimerPanel } from './TimerPanel';
+import { AlertPanel } from './AlertPanel';
 import { OutputsDialog, toggleOutput, useOutputs } from './OutputsDialog';
 import { Icon } from '../components/Icon';
 import { Toasts, toast } from '../components/Toast';
@@ -62,6 +63,11 @@ export interface Ctl {
   restyle(which: 'preview' | 'live', style: TextStyle | undefined): void;
   /** Switch words of Jesus in red on or off in preview (and remember the choice). */
   setPreviewRed(on: boolean): void;
+  alert: ScreenAlert | null;
+  setAlert(a: ScreenAlert | null): void;
+  /** Seconds between automatic slide changes on the live item (0 = off). */
+  auto: number;
+  setAuto(s: number): void;
   /** Logo settings as they appear on screen right now (null when off). */
   branding: Branding | null;
 }
@@ -82,6 +88,8 @@ export function ControlApp() {
   const [stageMessage, setStageMessage] = useState('');
   const [logoOn, setLogoOn] = useState(true);
   const [video, setVideo] = useState<LiveState['video']>({ playing: true, seq: 0 });
+  const [alert, setAlert] = useState<ScreenAlert | null>(null);
+  const [auto, setAuto] = useState(0);
   const [outputsOpen, setOutputsOpen] = useState(false);
   const [appearanceOpen, setAppearanceOpen] = useState(false);
   const [brandingOpen, setBrandingOpen] = useState(false);
@@ -116,6 +124,7 @@ export function ControlApp() {
     if (!d) return;
     setLive(d);
     setPreview(d);
+    setAuto('loop' in d.item ? d.item.loop ?? 0 : 0);
     setFlagsState((f) => ({ ...f, black: false }));
     setVideo((v) => ({ playing: true, seq: v.seq + 1 }));
     startCountdownIfNeeded(d);
@@ -124,6 +133,7 @@ export function ControlApp() {
   const previewToLive = useCallback(() => {
     if (!preview) return;
     setLive(preview);
+    setAuto('loop' in preview.item ? preview.item.loop ?? 0 : 0);
     setFlagsState((f) => ({ ...f, black: false }));
     setVideo((v) => ({ playing: true, seq: v.seq + 1 }));
     startCountdownIfNeeded(preview);
@@ -230,8 +240,20 @@ export function ControlApp() {
       outputs: lib.settings.outputs,
       branding: logoOn ? branding : null,
       redLetter: live?.red ?? false,
+      alert,
     };
-  }, [live, flags, timer, stageMessage, video, lib.settings.outputs, branding, logoOn]);
+  }, [live, flags, timer, stageMessage, video, lib.settings.outputs, branding, logoOn, alert]);
+
+  // Auto-advance (announcement loop): move to the next slide of the live item, back to the first after the last.
+  useEffect(() => {
+    if (!auto || !live || live.slides.length < 2) return;
+    const id = setTimeout(() => {
+      const ni = (live.index + 1) % live.slides.length;
+      setLive({ ...live, index: ni });
+      setPreview((p) => (p && p.item.id === live.item.id ? { ...live, index: ni } : p));
+    }, auto * 1000);
+    return () => clearTimeout(id);
+  }, [auto, live]);
   const stateRef = useRef(liveState);
   stateRef.current = liveState;
   useEffect(() => {
@@ -296,6 +318,10 @@ export function ControlApp() {
     addToService,
     openOutputs: () => setOutputsOpen(true),
     logoOn,
+    alert,
+    setAlert,
+    auto,
+    setAuto,
     restyle,
     setPreviewRed: (on) => {
       if (preview) setPreview({ ...preview, red: on });
@@ -419,6 +445,7 @@ export function ControlApp() {
           <aside className="rightcol">
             <Monitors />
             <TimerPanel />
+            <AlertPanel />
           </aside>
           {aiOpen && <AgentPanel onClose={() => setAiOpen(false)} />}
         </div>

@@ -678,3 +678,21 @@ code.copy { display: block; margin: 6px 0; padding: 6px 8px; border-radius: 6px;
 .detect-interim { color: var(--muted); font-style: italic; font-size: 12px; padding: 4px 2px 0; }
 
 .camera-ph { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; color: rgba(255,255,255,.55); font: 600 54px/1.2 Inter, 'Segoe UI', sans-serif; background: radial-gradient(circle, #23262e, #0b0c10); }
+
+/* ---------- screen alerts (1920x1080) ---------- */
+.alert-banner, .alert-ticker { position: absolute; left: 0; right: 0; top: 0; z-index: 50; color: #fff; font: 700 54px/1.25 Inter, 'Segoe UI', sans-serif; text-shadow: 0 2px 8px rgba(0,0,0,.4); }
+.alert-banner { padding: 26px 60px; text-align: center; background: rgba(20, 70, 160, .94); animation: alertIn .4s ease-out; }
+.alert-ticker { height: 110px; overflow: hidden; background: rgba(20, 70, 160, .94); display: flex; align-items: center; }
+.alert-ticker-run { white-space: nowrap; padding-left: 100%; animation: ticker linear infinite; }
+@keyframes ticker { to { transform: translateX(-100%); } }
+.alert-banner.urgent, .alert-ticker.urgent { background: rgba(200, 20, 30, .96); }
+.alert-full { position: absolute; inset: 0; z-index: 50; display: grid; place-items: center; padding: 140px; text-align: center; background: #0b2a66; color: #fff; font: 800 96px/1.2 Inter, 'Segoe UI', sans-serif; }
+.alert-full.urgent { background: #b3121b; animation: urgentPulse 1.6s ease-in-out infinite alternate; }
+@keyframes urgentPulse { to { background: #7a0b12; } }
+@keyframes alertIn { from { transform: translateY(-100%); } }
+.alert-panel { padding: 12px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+.alert-panel textarea { resize: vertical; }
+.alert-presets { display: flex; flex-wrap: wrap; gap: 5px; }
+.auto-select { height: 28px; font-size: 12px; min-width: 96px; flex: none; }
+.auto-select.on { border-color: var(--accent); color: var(--text); }
+.chip.danger { border-color: var(--danger-line); color: var(--danger); }

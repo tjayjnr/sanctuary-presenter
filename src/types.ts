@@ -176,10 +176,10 @@ export type ServiceItem =
   | { id: string; type: 'scripture'; version: string; ref: BibleRef; themeId?: string; style?: TextStyle; notes?: string; logo?: boolean }
   | { id: string; type: 'media'; mediaId: string; notes?: string; logo?: boolean }
   | { id: string; type: 'countdown'; seconds: number; label: string; themeId?: string; style?: TextStyle; notes?: string; logo?: boolean }
-  | { id: string; type: 'slides'; title: string; body: string; themeId?: string; style?: TextStyle; notes?: string; logo?: boolean }
+  | { id: string; type: 'slides'; title: string; body: string; loop?: number; themeId?: string; style?: TextStyle; notes?: string; logo?: boolean }
   | { id: string; type: 'giving'; themeId?: string; style?: TextStyle; notes?: string; logo?: boolean }
   | { id: string; type: 'trivia'; title: string; questionIds: string[]; themeId?: string; style?: TextStyle; notes?: string; logo?: boolean }
-  | { id: string; type: 'deck'; title: string; mediaIds: string[]; notes?: string; logo?: boolean }
+  | { id: string; type: 'deck'; title: string; mediaIds: string[]; loop?: number; notes?: string; logo?: boolean }
   | { id: string; type: 'camera'; deviceId: string; label: string; notes?: string; logo?: boolean }
   | { id: string; type: 'header'; title: string; notes?: string; logo?: boolean };
 
@@ -274,6 +274,14 @@ export interface LiveState {
   branding: Branding | null;
   /** Show the words of Jesus in red on the live slide. */
   redLetter: boolean;
+  /** Message shown over everything on the audience screens (nursery call, emergency…). */
+  alert: ScreenAlert | null;
+}
+
+export interface ScreenAlert {
+  text: string;
+  style: 'banner' | 'ticker' | 'full';
+  tone: 'info' | 'urgent';
 }
 
 export interface ScreenInfo {

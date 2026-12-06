@@ -55,7 +55,7 @@ export function Monitors() {
           <span className="monitor-title">{l ? `${l.title} · ${lSlide?.label ?? ''}` : 'Screens are clear'}</span>
         </div>
         <div className="live-frame">
-          <SlideView slide={lSlide} theme={l?.theme ?? null} black={ctl.flags.black} hideText={ctl.flags.hideText} timer={ctl.timer} video={ctl.video} className="monitor-screen" branding={ctl.branding} redLetter={l?.red} />
+          <SlideView slide={lSlide} theme={l?.theme ?? null} black={ctl.flags.black} hideText={ctl.flags.hideText} timer={ctl.timer} video={ctl.video} className="monitor-screen" branding={ctl.branding} redLetter={l?.red} alert={ctl.alert} />
           {(ctl.flags.black || ctl.flags.hideText) && <div className="live-flag">{ctl.flags.black ? 'BLACK SCREEN' : 'TEXT HIDDEN'}</div>}
         </div>
         <div className="monitor-controls">
@@ -66,6 +66,14 @@ export function Monitors() {
           <button className="icon-btn" disabled={!l} onClick={() => ctl.step(1)} title="Next slide (→ or Space)">
             <Icon name="right" />
           </button>
+          <select className={`auto-select ${ctl.auto ? 'on' : ''}`} value={ctl.auto} onChange={(e) => ctl.setAuto(Number(e.target.value))} title="Change slides automatically and loop (for announcements)">
+            <option value={0}>Auto: off</option>
+            {[5, 8, 10, 15, 20, 30, 60].map((n) => (
+              <option key={n} value={n}>
+                Loop {n}s
+              </option>
+            ))}
+          </select>
           <span className="grow" />
           <button className={`btn sm ${ctl.flags.hideText ? 'on' : ''}`} onClick={() => ctl.setFlags({ hideText: !ctl.flags.hideText })} title="Hide text, keep background (C)">
             <Icon name="eyeOff" /> Text

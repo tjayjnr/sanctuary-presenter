@@ -23,7 +23,7 @@ export function sectionStyle(s: Slide): { color: string; badge: string } {
   return { color: 'var(--sec-other)', badge: '' };
 }
 
-const ICON: Record<ServiceItem['type'], string> = { song: 'music', scripture: 'book', media: 'image', countdown: 'clock', slides: 'layers', giving: 'gift', trivia: 'help', camera: 'video', header: 'text' };
+const ICON: Record<ServiceItem['type'], string> = { song: 'music', scripture: 'book', media: 'image', countdown: 'clock', slides: 'layers', giving: 'gift', trivia: 'help', camera: 'video', deck: 'template', header: 'text' };
 
 export function SlideGrid() {
   const lib = useLib();

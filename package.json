@@ -81,7 +81,9 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
     "electron-updater": "^6.8.11",
+    "jszip": "^3.10.2",
     "openai": "^7.71.0",
+    "pdfjs-dist": "^6.5.438",
     "qrcode": "^1.5.4"
   },
   "repository": {

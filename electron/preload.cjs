@@ -57,3 +57,10 @@ contextBridge.exposeInMainWorld('spSpeech', {
   available: () => ipcRenderer.invoke('stt:available'),
   transcribe: (bytes, mime, context) => ipcRenderer.invoke('stt:transcribe', bytes, mime, context),
 });
+
+contextBridge.exposeInMainWorld('spPresent', {
+  pick: () => ipcRenderer.invoke('present:pick'),
+  read: (file) => ipcRenderer.invoke('present:read', file),
+  convert: (file) => ipcRenderer.invoke('present:convert', file),
+  saveBytes: (name, bytes) => ipcRenderer.invoke('media:saveBytes', name, bytes),
+});

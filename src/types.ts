@@ -153,6 +153,8 @@ export interface MediaItem {
   name: string;
   kind: 'image' | 'video' | 'audio';
   url: string;
+  /** Set for slide pictures that belong to an imported presentation (hidden from the media list). */
+  deck?: string;
 }
 
 /** Text changes made for one item on top of its theme (from the editor or while presenting). */
@@ -177,6 +179,7 @@ export type ServiceItem =
   | { id: string; type: 'slides'; title: string; body: string; themeId?: string; style?: TextStyle; notes?: string; logo?: boolean }
   | { id: string; type: 'giving'; themeId?: string; style?: TextStyle; notes?: string; logo?: boolean }
   | { id: string; type: 'trivia'; title: string; questionIds: string[]; themeId?: string; style?: TextStyle; notes?: string; logo?: boolean }
+  | { id: string; type: 'deck'; title: string; mediaIds: string[]; notes?: string; logo?: boolean }
   | { id: string; type: 'camera'; deviceId: string; label: string; notes?: string; logo?: boolean }
   | { id: string; type: 'header'; title: string; notes?: string; logo?: boolean };
 

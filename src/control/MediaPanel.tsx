@@ -63,7 +63,7 @@ export function MediaPanel() {
     toast(`Created theme "${m.name} background" in the Themes tab`);
   };
 
-  const visual = lib.media.filter((m) => m.kind !== 'audio');
+  const visual = lib.media.filter((m) => m.kind !== 'audio' && !m.deck);
   const sounds = lib.media.filter((m) => m.kind === 'audio');
 
   return (

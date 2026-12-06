@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { importPresentationDesktop, importPresentationFile, type ImportResult } from '../lib/presentImport';
+import { toast } from '../components/Toast';
 import type { ServiceItem } from '../types';
 import { update, useLib } from '../lib/store';
 import { Icon } from '../components/Icon';
@@ -19,7 +21,7 @@ const ICON: Record<ServiceItem['type'], string> = {
   media: 'image',
   countdown: 'clock',
   slides: 'layers',
-  giving: 'gift', trivia: 'help', camera: 'video',
+  giving: 'gift', trivia: 'help', camera: 'video', deck: 'template',
   header: 'text',
 };
 
@@ -31,6 +33,29 @@ export function ServicePanel() {
   const [editing, setEditing] = useState<ServiceItem | null>(null);
   const [svcEdit, setSvcEdit] = useState(false);
   const [templatesOpen, setTemplatesOpen] = useState(false);
+  const [importing, setImporting] = useState('');
+  const presRef = useRef<HTMLInputElement>(null);
+  const runImport = async (fn: () => Promise<ImportResult | null>) => {
+    setImporting('Importing…');
+    try {
+      const r = await fn();
+      if (!r) return;
+      if ('media' in r) {
+        if (!r.media.length) return toast('No pages found in that file', 'error');
+        update((d) => void d.media.push(...r.media));
+        ctl.addToService({ id: uid('it_'), type: 'deck', title: r.title, mediaIds: r.media.map((m) => m.id) });
+      } else {
+        const body = r.texts.filter((t) => t.trim()).join('\n---\n');
+        if (!body) return toast('No slide text found in that file', 'error');
+        ctl.addToService({ id: uid('it_'), type: 'slides', title: r.title, body });
+        toast('Imported the slide text. For the full slide pictures, install PowerPoint or LibreOffice, or save the file as PDF.');
+      }
+    } catch (e) {
+      toast(String((e as Error).message ?? e).replace(/^Error invoking remote method '[^']+': (Error: )?/, ''), 'error');
+    } finally {
+      setImporting('');
+    }
+  };
 
   const mutate = (fn: (items: ServiceItem[]) => void) =>
     update((d) => {
@@ -139,6 +164,20 @@ export function ServicePanel() {
         <button className="btn sm" onClick={() => setTemplatesOpen(true)}>
           <Icon name="template" /> Templates
         </button>
+        <button className="btn sm" disabled={!!importing} onClick={() => (window.spPresent ? runImport(() => importPresentationDesktop(setImporting)) : presRef.current?.click())} title="Import a PowerPoint or PDF; each slide becomes a picture">
+          <Icon name="upload" /> {importing || 'PowerPoint / PDF'}
+        </button>
+        <input
+          ref={presRef}
+          type="file"
+          hidden
+          accept=".pdf,.pptx"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            e.target.value = '';
+            if (f) runImport(() => importPresentationFile(f, setImporting));
+          }}
+        />
       </div>
       {templatesOpen && (
         <TemplatePicker

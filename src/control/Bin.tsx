@@ -39,7 +39,7 @@ export function Bin({ height, onResize }: { height: number; onResize: (v: number
     }
   };
 
-  const media = lib.media.filter((m) => m.kind !== 'audio');
+  const media = lib.media.filter((m) => m.kind !== 'audio' && !m.deck);
   const mediaItem = (m: MediaItem): ServiceItem => ({ id: `lib-${m.id}`, type: 'media', mediaId: m.id });
 
   return (

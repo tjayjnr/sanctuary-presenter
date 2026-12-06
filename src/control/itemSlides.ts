@@ -27,6 +27,8 @@ export function itemTitle(item: ServiceItem, lib: Library): string {
       return item.title || 'Bible trivia';
     case 'camera':
       return item.label || 'Camera';
+    case 'deck':
+      return item.title || 'Presentation';
     case 'header':
       return item.title;
   }
@@ -126,6 +128,11 @@ export function buildSlidesSync(item: ServiceItem, lib: Library, bible?: BibleDa
         .map((text, i) => ({ id: `${item.id}-${i}`, kind: 'text' as const, text, label: `Slide ${i + 1}` }));
     case 'giving':
       return [{ id: item.id, kind: 'giving', label: 'Giving', giving: structuredClone(lib.settings.giving) }];
+    case 'deck':
+      return item.mediaIds.flatMap((id, i) => {
+        const m = lib.media.find((x) => x.id === id);
+        return m ? [{ id: `${item.id}-${i}`, kind: 'media' as const, label: `Slide ${i + 1}`, media: { url: m.url, kind: 'image' as const, fit: 'contain' as const } }] : [];
+      });
     case 'camera':
       return [{ id: item.id, kind: 'camera', label: item.label || 'Camera', camera: { deviceId: item.deviceId, label: item.label } }];
     case 'trivia': {
@@ -158,6 +165,7 @@ export function itemShowsLogo(item: ServiceItem, lib: Library): boolean {
   if (item.type === 'slides') return b.onSlides;
   if (item.type === 'giving') return b.onGiving;
   if (item.type === 'trivia') return b.onSlides;
+  if (item.type === 'deck') return false;
   return false;
 }
 

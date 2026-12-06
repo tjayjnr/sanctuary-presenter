@@ -369,6 +369,15 @@ function ItemEditor({ item, isNew, onClose, onSave }: { item: ServiceItem; isNew
           </select>
         </label>
       )}
+      {it.type !== 'header' && lib.lighting?.on && (
+        <label className="field">
+          <span>Lights when this goes live</span>
+          <select value={it.light ?? ''} onChange={(e) => set({ light: e.target.value || undefined } as Partial<ServiceItem>)}>
+            <option value="">{lib.lighting.follow ? 'Automatic (from lighting settings)' : 'Leave the lights as they are'}</option>
+            {lib.lighting.scenes.map((sc) => <option key={sc.id} value={sc.id}>{sc.name}</option>)}
+          </select>
+        </label>
+      )}
       {it.type !== 'header' && (
         <label className="field">
           <span>Notes for the team (shown on stage display)</span>

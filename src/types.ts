@@ -171,7 +171,8 @@ export interface TextStyle {
 }
 
 /** logo: undefined follows the branding settings, true/false overrides them for this item. */
-export type ServiceItem =
+/** Any service item can pick a lighting scene in its `light` field. */
+type ServiceItemBase =
   | { id: string; type: 'song'; songId: string; themeId?: string; style?: TextStyle; notes?: string; logo?: boolean }
   | { id: string; type: 'scripture'; version: string; ref: BibleRef; themeId?: string; style?: TextStyle; notes?: string; logo?: boolean }
   | { id: string; type: 'media'; mediaId: string; notes?: string; logo?: boolean }
@@ -182,6 +183,8 @@ export type ServiceItem =
   | { id: string; type: 'deck'; title: string; mediaIds: string[]; loop?: number; notes?: string; logo?: boolean }
   | { id: string; type: 'camera'; deviceId: string; label: string; notes?: string; logo?: boolean }
   | { id: string; type: 'header'; title: string; notes?: string; logo?: boolean };
+/** A lighting scene id in `light` changes the lights when the item goes live. */
+export type ServiceItem = ServiceItemBase & { light?: string };
 
 export interface Service {
   id: string;
@@ -200,6 +203,43 @@ export interface Service {
   tasks?: PlanTask[];
   /** Notes for the team (dress code, theme, special items). */
   planNotes?: string;
+}
+
+export interface Fixture {
+  id: string;
+  name: string;
+  /** DMX start address, 1-512. */
+  address: number;
+  kind: 'dimmer' | 'rgb' | 'rgbw' | 'drgb' | 'rgbd';
+}
+export interface LightLevel {
+  /** 0-100 */
+  intensity: number;
+  color: string;
+}
+export interface LightScene {
+  id: string;
+  name: string;
+  /** Per fixture id. Fixtures not listed use `all`. */
+  levels: Record<string, LightLevel>;
+  all: LightLevel;
+}
+export interface Lighting {
+  on: boolean;
+  protocol: 'artnet' | 'sacn';
+  host: string;
+  universe: number;
+  fixtures: Fixture[];
+  scenes: LightScene[];
+  /** Fade time in seconds. */
+  fade: number;
+  master: number;
+  /** Change lights as the service moves on. */
+  follow: boolean;
+  songScene: string;
+  scriptureScene: string;
+  mediaScene: string;
+  current?: string;
 }
 
 export interface SongUse {
@@ -321,6 +361,8 @@ export interface Library {
   usage?: SongUse[];
   /** Automatic service archive (to a folder or Google Drive). */
   archive?: { mode: 'off' | 'folder' | 'drive'; auto: boolean; done: Record<string, string> };
+  /** Stage lighting over Art-Net / sACN. */
+  lighting?: Lighting;
   /** Licence details for usage reports. */
   ccliInfo?: { licence: string; streamLicence: string; streams: boolean };
 }

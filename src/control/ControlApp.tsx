@@ -14,6 +14,7 @@ import { DesignsPanel } from './designer/DesignsPanel';
 import { KidsPanel, useSimpleMode } from './KidsPanel';
 import { PlanPanel } from './planner/PlanPanel';
 import { RemoteDialog } from './RemoteDialog';
+import { LightingDialog, useLightingBridge } from './LightingDialog';
 import { useRemoteBridge } from './remote';
 import { usePlanReminders } from './planner/Planner';
 import { useAutoArchive } from './planner/ArchiveDialog';
@@ -108,6 +109,7 @@ export function ControlApp() {
   const [notesPage, setNotesPage] = useState(0);
   const [outputsOpen, setOutputsOpen] = useState(false);
   const [remoteOpen, setRemoteOpen] = useState(false);
+  const [lightsOpen, setLightsOpen] = useState(false);
   const [appearanceOpen, setAppearanceOpen] = useState(false);
   const [brandingOpen, setBrandingOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
@@ -377,6 +379,7 @@ export function ControlApp() {
   };
 
   useRemoteBridge(ctl, lib);
+  useLightingBridge(live);
   const svc = lib.services.find((s) => s.id === lib.currentServiceId);
   const tabs = [
     { id: 'service', label: 'Show', icon: 'list', key: 'F1' },
@@ -441,6 +444,10 @@ export function ControlApp() {
             >
               <Icon name="music" size={19} />
               <span>Band</span>
+            </button>
+            <button className={`tool adv ${lib.lighting?.on ? 'active' : ''}`} onClick={() => setLightsOpen(true)} title="Stage lighting (DMX over Art-Net or sACN)">
+              <Icon name="sun" size={19} />
+              <span>Lights</span>
             </button>
             <button className="tool adv" onClick={() => setRemoteOpen(true)} title="Control slides from a phone on the church Wi-Fi">
               <Icon name="phone" size={19} />
@@ -519,6 +526,7 @@ export function ControlApp() {
         {aboutOpen && <AboutDialog updates={updates} onClose={() => setAboutOpen(false)} />}
         {brandingOpen && <BrandingDialog onClose={() => setBrandingOpen(false)} />}
         {appearanceOpen && <AppearanceDialog onClose={() => setAppearanceOpen(false)} />}
+        {lightsOpen && <LightingDialog onClose={() => setLightsOpen(false)} />}
         {remoteOpen && <RemoteDialog onClose={() => setRemoteOpen(false)} />}
         {outputsOpen && <OutputsDialog outputs={outputs} onClose={() => setOutputsOpen(false)} />}
         <Toasts />

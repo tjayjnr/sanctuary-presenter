@@ -95,3 +95,10 @@ contextBridge.exposeInMainWorld('spArchive', {
   driveLogout: () => ipcRenderer.invoke('gdrive:logout'),
   driveUpload: (name, files) => ipcRenderer.invoke('gdrive:upload', name, files),
 });
+
+// Stage lighting over Art-Net / sACN.
+contextBridge.exposeInMainWorld('spDmx', {
+  config: (c) => ipcRenderer.invoke('dmx:config', c),
+  frame: (values, fadeMs) => ipcRenderer.invoke('dmx:frame', values, fadeMs),
+  status: () => ipcRenderer.invoke('dmx:status'),
+});

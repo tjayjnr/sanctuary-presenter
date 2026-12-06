@@ -254,6 +254,7 @@ require('./ai.cjs').register(ipcMain, app);
 require('./spotify.cjs').register(ipcMain, app);
 require('./stt.cjs').register(ipcMain, app);
 require('./remote.cjs').register(ipcMain, { getWin: () => controlWin, app, dist: DIST, media: mediaDir });
+require('./archive.cjs').register(ipcMain, { app, getWin: () => controlWin });
 require('./present.cjs').register(ipcMain, { dialog, getWin: () => controlWin, mediaDir });
 // Worship band toolkit: its own window, opened on purpose. It never makes sound until its master switch is on.
 let bandWin = null;

@@ -15,6 +15,7 @@ import { PlanPanel } from './planner/PlanPanel';
 import { RemoteDialog } from './RemoteDialog';
 import { useRemoteBridge } from './remote';
 import { usePlanReminders } from './planner/Planner';
+import { useAutoArchive } from './planner/ArchiveDialog';
 import { SlideGrid } from './SlideGrid';
 import { Bin } from './Bin';
 import { DEFAULT_SIZES, startDrag, usePanelSizes } from './layout';
@@ -113,6 +114,7 @@ export function ControlApp() {
   const updates = useUpdates();
   const { sizes, set: setSize } = usePanelSizes();
   usePlanReminders();
+  useAutoArchive();
   const outputs = useOutputs();
   useAppearance(lib.settings.uiTheme, lib.settings.uiAccent);
 

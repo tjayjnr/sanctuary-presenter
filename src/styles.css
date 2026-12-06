@@ -896,3 +896,5 @@ html:has(body.overlay-body), body.overlay-body, body.overlay-body #root { backgr
 .band-slider { display: grid; grid-template-columns: 100px 1fr 34px; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
 .band-slider .num { text-align: right; font-variant-numeric: tabular-nums; }
 .band .seg button { white-space: nowrap; }
+.ok-pill { background: rgba(47,191,113,.18) !important; color: #3fcf7f !important; }
+.setup-steps { padding-left: 18px; line-height: 1.6; }

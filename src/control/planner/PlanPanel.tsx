@@ -6,10 +6,12 @@ import { niceDate, niceTime, readiness } from '../../lib/planning';
 import { today } from '../../lib/util';
 import { Icon } from '../../components/Icon';
 import { Planner } from './Planner';
+import { ArchiveDialog } from './ArchiveDialog';
 
 export function PlanPanel() {
   const lib = useLib();
   const [open, setOpen] = useState<{ id?: string } | null>(null);
+  const [archive, setArchive] = useState(false);
   const now = today();
   const upcoming = useMemo(() => [...lib.services].filter((s) => s.date >= now).sort((a, b) => a.date.localeCompare(b.date)), [lib.services, now]);
   const openTasks = upcoming.flatMap((s) => (s.tasks ?? []).filter((t) => !t.done).map((t) => ({ s, t }))).slice(0, 6);
@@ -18,6 +20,7 @@ export function PlanPanel() {
   return (
     <div className="designs-panel">
       <button className="btn btn-primary wide" onClick={() => setOpen({})}><Icon name="calendar" size={14} /> Open planning</button>
+      <button className="btn wide" style={{ marginTop: 6 }} onClick={() => setArchive(true)}><Icon name="upload" size={14} /> Service archive (Google Drive)</button>
       <p className="muted small" style={{ marginTop: 8 }}>{people ? `${people} people on the team.` : 'Add your team, assign roles each week and send reminders by WhatsApp, text or email.'}</p>
       <div className="dz-title">Coming up</div>
       {!upcoming.length && <p className="muted small">Nothing planned ahead. Open planning and click “Plan next week”.</p>}
@@ -41,6 +44,7 @@ export function PlanPanel() {
       {openTasks.map(({ s, t }) => (
         <div key={t.id} className="plan-mini-task"><span>{t.text || 'Untitled task'}</span><span className="muted small">{s.name}, {niceDate(s.date, { day: 'numeric', month: 'short' })}</span></div>
       ))}
+      {archive && <ArchiveDialog onClose={() => setArchive(false)} />}
       {open && createPortal(<Planner startId={open.id} onClose={() => setOpen(null)} />, document.body)}
     </div>
   );

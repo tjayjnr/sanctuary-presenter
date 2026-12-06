@@ -319,6 +319,8 @@ export interface Library {
   team?: Team;
   /** Songs shown on screen, for copyright (CCLI) reporting. */
   usage?: SongUse[];
+  /** Automatic service archive (to a folder or Google Drive). */
+  archive?: { mode: 'off' | 'folder' | 'drive'; auto: boolean; done: Record<string, string> };
   /** Licence details for usage reports. */
   ccliInfo?: { licence: string; streamLicence: string; streams: boolean };
 }

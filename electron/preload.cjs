@@ -83,3 +83,15 @@ contextBridge.exposeInMainWorld('spRemote', {
     return () => ipcRenderer.removeListener('remote:cmd', fn);
   },
 });
+
+// Service archive: a chosen folder (e.g. Google Drive for desktop) or Google Drive directly.
+contextBridge.exposeInMainWorld('spArchive', {
+  status: () => ipcRenderer.invoke('archive:status'),
+  pickFolder: () => ipcRenderer.invoke('archive:pickFolder'),
+  clearFolder: () => ipcRenderer.invoke('archive:clearFolder'),
+  openFolder: () => ipcRenderer.invoke('archive:openFolder'),
+  writeFolder: (name, files) => ipcRenderer.invoke('archive:writeFolder', name, files),
+  driveLogin: (clientId, secret) => ipcRenderer.invoke('gdrive:login', clientId, secret),
+  driveLogout: () => ipcRenderer.invoke('gdrive:logout'),
+  driveUpload: (name, files) => ipcRenderer.invoke('gdrive:upload', name, files),
+});

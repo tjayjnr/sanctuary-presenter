@@ -202,6 +202,17 @@ export interface Service {
   planNotes?: string;
 }
 
+export interface SongUse {
+  songId: string;
+  title: string;
+  author: string;
+  ccli: string;
+  /** yyyy-mm-dd */
+  date: string;
+  service: string;
+  publicDomain: boolean;
+}
+
 export interface Person {
   id: string;
   name: string;
@@ -306,6 +317,10 @@ export interface Library {
   designs?: Design[];
   /** Worship team, media team, ushers… for weekly planning. */
   team?: Team;
+  /** Songs shown on screen, for copyright (CCLI) reporting. */
+  usage?: SongUse[];
+  /** Licence details for usage reports. */
+  ccliInfo?: { licence: string; streamLicence: string; streams: boolean };
 }
 
 export interface DesignLayerBase {

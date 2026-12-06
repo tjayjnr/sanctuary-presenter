@@ -23,6 +23,8 @@ import { TimerPanel } from './TimerPanel';
 import { AlertPanel } from './AlertPanel';
 import { CaptionPanel } from './CaptionPanel';
 import { useCaptions } from '../lib/captions';
+import { logSongUse } from '../lib/usage';
+import { today } from '../lib/util';
 import { SermonPanel, sermonToPages } from './SermonPanel';
 import { OutputsDialog, toggleOutput, useOutputs } from './OutputsDialog';
 import { Icon } from '../components/Icon';
@@ -262,6 +264,17 @@ export function ControlApp() {
       captions,
     };
   }, [live, flags, timer, stageMessage, video, lib.settings.outputs, branding, logoOn, alert, notesOn, notesPage, sermonPages, svcSermon, captions]);
+
+  // Copyright reporting: note each song that reaches the screen (once per song per day).
+  const liveSongId = live?.item.type === 'song' ? live.item.songId : '';
+  useEffect(() => {
+    if (!liveSongId) return;
+    const l = getLib();
+    const song = l.songs.find((x) => x.id === liveSongId);
+    if (!song || (l.usage ?? []).some((u) => u.songId === song.id && u.date === today())) return;
+    const svcName = l.services.find((x) => x.id === l.currentServiceId)?.name ?? '';
+    update((d) => void logSongUse(d, song, today(), svcName));
+  }, [liveSongId]);
 
   // Auto-advance (announcement loop): move to the next slide of the live item, back to the first after the last.
   useEffect(() => {

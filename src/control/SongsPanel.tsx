@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import type { ServiceItem, Song } from '../types';
 import { update, useLib } from '../lib/store';
+import { UsageReport } from './UsageReport';
 import { Icon } from '../components/Icon';
 import { Modal } from '../components/Modal';
 import { SlideView } from '../components/SlideView';
@@ -17,6 +18,7 @@ export function SongsPanel() {
   const [q, setQ] = useState('');
   const [editing, setEditing] = useState<Song | null>(null);
   const [pasting, setPasting] = useState(false);
+  const [report, setReport] = useState(false);
   const [coll, setColl] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
   const collections = useMemo(() => [...new Set(lib.songs.map((x) => x.collection ?? (x.ccli || x.copyright ? '' : '')).filter(Boolean))].sort() as string[], [lib.songs]);
@@ -107,6 +109,9 @@ export function SongsPanel() {
         <button className="btn sm" title="Paste lyrics from anywhere; verses and chorus are worked out for you" onClick={() => setPasting(true)}>
           <Icon name="copy" /> Paste
         </button>
+        <button className="btn sm" title="Which songs were shown, for your CCLI copyright report" onClick={() => setReport(true)}>
+          <Icon name="list" /> Usage report
+        </button>
         <input
           ref={fileRef}
           type="file"
@@ -121,6 +126,7 @@ export function SongsPanel() {
         />
       </div>
       {editing && <SongEditor song={editing} onClose={() => setEditing(null)} />}
+      {report && <UsageReport onClose={() => setReport(false)} />}
       {pasting && <PasteSong collections={collections} onClose={() => setPasting(false)} onDone={(song) => (setPasting(false), setEditing(song))} />}
     </div>
   );

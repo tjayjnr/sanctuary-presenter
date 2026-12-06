@@ -1,0 +1,50 @@
+# Sanctuary Presenter
+
+Church presentation software for Windows (Mac later): song lyrics, offline Bibles with verse detection, themes and motion backgrounds, preview/live control, projector and stage-display outputs, countdown timers and media.
+
+## Run it on a Windows PC
+
+1. Install **Node.js 22 LTS** from https://nodejs.org (accept the defaults).
+2. Download this repository (green **Code** button → **Download ZIP**) and unzip it, or `git clone` it.
+3. Open **Command Prompt** in the folder and run:
+   ```
+   npm install
+   npm start
+   ```
+4. To make an installer (`release\Sanctuary Presenter Setup.exe`): `npm run dist:win`
+
+For development with hot reload: `npm run dev`. Tests: `npm test`.
+
+## Using it
+
+| Action | How |
+|---|---|
+| Put a slide in preview | Click it |
+| Send a slide live | Double-click it, or press **Enter** to send preview live |
+| Next / previous slide | **→ / Space** and **←** (moves on to the next service item at the end) |
+| Black screen / hide text / clear | **B** / **C** / **Esc** |
+| Quick scripture | Type `jn 3:16` in the top bar, Enter = preview, Shift+Enter = live |
+| Projector & stage display | **Screens** button → pick a screen for each output → On |
+
+- **Songs:** write lyrics with `[Verse 1]`, `[Chorus]`, `[Bridge]` headings. A blank line starts a new slide. Long sections split automatically. Set the order with `V1 C V2 C B C`. CCLI SongSelect `.txt` files import directly.
+- **Bible:** KJV, NHEB, ASV, Webster, YLT and BBE (all public domain) are built in and work offline. Browse, word search, or **Detect verses** from typed or pasted sermon text (understands "first Corinthians thirteen verse four", "Romans 8 28", "now look at verse 10").
+- **Themes:** 13 built-in themes including motion backgrounds. Duplicate any theme to customise fonts, colours, backgrounds (colour, gradient, motion, picture, video), text boxes, lower thirds and the scripture reference style.
+- **Outputs:** any number of audience screens, plus stage displays showing current and next slide, clock, countdown, notes and messages. Audience outputs can be set to a green-screen lower third for livestream keying.
+- **Media:** pictures, fliers and videos show full screen; music files play from the operator PC.
+
+Your library is saved in `%APPDATA%\Sanctuary Presenter\library.json` (with a `.bak` backup), and imported media in the `media` folder next to it.
+
+## Project layout
+
+```
+electron/        main process (windows, screens, storage, media protocol) and preload bridge
+src/control/     operator window: service, songs, Bible, media, themes, slide grid, monitors, timer
+src/output/      audience and stage display windows
+src/components/  slide renderer (shared by thumbnails, monitors and outputs), icons, modal
+src/lib/         Bible data + reference parser, song parser, themes, store, live channel
+public/bibles/   compact Bible JSON (regenerate with scripts/prepare-bibles.mjs)
+```
+
+## Roadmap
+
+See PLAN.md. Next: microphone verse detection, camera inputs, PowerPoint/PDF import, slide & flier designer, weekly planner with reminders, AI assistant, Spotify playback control.

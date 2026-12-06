@@ -1,0 +1,185 @@
+// Shared data model for the control window and every output window.
+
+export type Align = 'left' | 'center' | 'right';
+export type VAlign = 'top' | 'middle' | 'bottom';
+export type MotionKind = 'aurora' | 'waves' | 'bokeh' | 'stars' | 'rays';
+
+export interface ThemeBackground {
+  type: 'color' | 'gradient' | 'image' | 'video' | 'motion';
+  color: string;
+  /** Up to three colours used by gradients and motion backgrounds. */
+  colors: string[];
+  angle: number;
+  url?: string;
+  motion?: MotionKind;
+  /** 0..1 darkening layer over images/videos so text stays readable. */
+  overlay: number;
+  blur: number;
+}
+
+export interface Theme {
+  id: string;
+  name: string;
+  builtIn?: boolean;
+  category: 'lyrics' | 'scripture' | 'any';
+  bg: ThemeBackground;
+  font: {
+    family: string;
+    weight: number;
+    size: number; // maximum size in px on a 1920x1080 canvas; text shrinks to fit
+    color: string;
+    lineHeight: number;
+    letterSpacing: number;
+    uppercase: boolean;
+    italic: boolean;
+  };
+  align: Align;
+  valign: VAlign;
+  padding: number;
+  shadow: boolean;
+  outline: number;
+  box: { enabled: boolean; color: string; opacity: number; radius: number };
+  ref: { size: number; color: string; position: 'below' | 'top' | 'corner'; uppercase: boolean };
+  layout: 'full' | 'lowerThird';
+}
+
+export interface Slide {
+  id: string;
+  kind: 'text' | 'scripture' | 'media' | 'countdown' | 'blank';
+  text?: string;
+  label?: string;
+  reference?: string;
+  media?: { url: string; kind: 'image' | 'video'; loop?: boolean; fit?: 'cover' | 'contain' };
+  footer?: string;
+  themeId?: string;
+  /** Text shown on the stage display only (e.g. chord notes / cues). */
+  notes?: string;
+}
+
+export interface Song {
+  id: string;
+  title: string;
+  author: string;
+  copyright: string;
+  ccli: string;
+  key: string;
+  text: string;
+  arrangement: string;
+  linesPerSlide: number;
+  themeId?: string;
+  updatedAt: number;
+}
+
+export interface BibleRef {
+  book: number; // 0-based book index
+  chapter: number;
+  verseStart: number;
+  verseEnd: number;
+}
+
+export interface MediaItem {
+  id: string;
+  name: string;
+  kind: 'image' | 'video' | 'audio';
+  url: string;
+}
+
+export type ServiceItem =
+  | { id: string; type: 'song'; songId: string; themeId?: string; notes?: string }
+  | { id: string; type: 'scripture'; version: string; ref: BibleRef; themeId?: string; notes?: string }
+  | { id: string; type: 'media'; mediaId: string; notes?: string }
+  | { id: string; type: 'countdown'; seconds: number; label: string; themeId?: string; notes?: string }
+  | { id: string; type: 'slides'; title: string; body: string; themeId?: string; notes?: string }
+  | { id: string; type: 'header'; title: string; notes?: string };
+
+export interface Service {
+  id: string;
+  name: string;
+  date: string; // yyyy-mm-dd
+  items: ServiceItem[];
+}
+
+export interface OutputConfig {
+  id: string;
+  name: string;
+  kind: 'audience' | 'stage';
+  displayId: string;
+  enabled: boolean;
+  /** Audience outputs only: play video sound from this output. */
+  audio: boolean;
+  /** Audience outputs only: show lyrics/scripture as a lower third (for livestream). */
+  lowerThird: boolean;
+}
+
+export interface Settings {
+  outputs: OutputConfig[];
+  songThemeId: string;
+  scriptureThemeId: string;
+  bibleVersion: string;
+  versesPerSlide: number;
+  clickGoesLive: boolean;
+  showSongFooter: boolean;
+}
+
+export interface Library {
+  version: 1;
+  songs: Song[];
+  themes: Theme[]; // custom themes only; built-ins live in code
+  services: Service[];
+  currentServiceId: string;
+  media: MediaItem[];
+  settings: Settings;
+}
+
+export interface TimerState {
+  /** When running: epoch ms at which the timer hits zero. */
+  endsAt: number | null;
+  /** When paused/stopped: remaining seconds. */
+  remaining: number;
+  running: boolean;
+  label: string;
+}
+
+export interface LiveState {
+  rev: number;
+  slide: Slide | null;
+  theme: Theme | null;
+  next: Slide | null;
+  itemTitle: string;
+  black: boolean;
+  hideText: boolean;
+  timer: TimerState;
+  stageMessage: string;
+  video: { playing: boolean; seq: number };
+  outputs: OutputConfig[];
+}
+
+export interface ScreenInfo {
+  id: string;
+  label: string;
+  width: number;
+  height: number;
+  primary: boolean;
+  isControl: boolean;
+  index: number;
+}
+
+declare global {
+  interface Window {
+    sp?: {
+      isElectron: true;
+      platform: string;
+      loadStore(): Promise<Library | null>;
+      saveStore(d: Library): Promise<boolean>;
+      importMedia(): Promise<{ name: string; kind: MediaItem['kind']; url: string }[]>;
+      openTextFiles(opts?: { title?: string; filters?: { name: string; extensions: string[] }[] }): Promise<{ name: string; text: string }[]>;
+      saveTextFile(defaultName: string, text: string): Promise<boolean>;
+      listScreens(): Promise<ScreenInfo[]>;
+      openOutput(cfg: { id: string; kind: string; displayId: string; name: string }): Promise<{ fullscreen: boolean }>;
+      closeOutput(id: string): Promise<void>;
+      listOpenOutputs(): Promise<string[]>;
+      onScreensChanged(cb: (s: ScreenInfo[]) => void): () => void;
+      onOutputClosed(cb: (id: string) => void): () => void;
+    };
+  }
+}

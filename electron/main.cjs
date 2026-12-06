@@ -1,0 +1,204 @@
+// Sanctuary Presenter: Electron main process.
+// Owns windows (control + outputs), screen detection, file storage and media import.
+const { app, BrowserWindow, ipcMain, screen, dialog, protocol, net, shell } = require('electron');
+const path = require('node:path');
+const fs = require('node:fs');
+const { pathToFileURL } = require('node:url');
+const crypto = require('node:crypto');
+
+const DEV_URL = process.env.VITE_DEV_SERVER_URL;
+const DIST = path.join(__dirname, '..', 'dist');
+
+protocol.registerSchemesAsPrivileged([
+  { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } },
+  { scheme: 'media', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, bypassCSP: true } },
+]);
+
+let controlWin = null;
+const outputs = new Map(); // outputId -> BrowserWindow
+
+const dataDir = () => app.getPath('userData');
+const mediaDir = () => path.join(dataDir(), 'media');
+const storeFile = () => path.join(dataDir(), 'library.json');
+
+function pageUrl(hash) {
+  return DEV_URL ? `${DEV_URL}/#${hash}` : `app://local/index.html#${hash}`;
+}
+
+function createControlWindow() {
+  controlWin = new BrowserWindow({
+    width: 1600,
+    height: 940,
+    minWidth: 1200,
+    minHeight: 720,
+    backgroundColor: '#0e1015',
+    title: 'Sanctuary Presenter',
+    autoHideMenuBar: true,
+    webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true },
+  });
+  controlWin.loadURL(pageUrl('/control'));
+  controlWin.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^https?:/.test(url)) shell.openExternal(url);
+    return { action: 'deny' };
+  });
+  controlWin.on('closed', () => {
+    controlWin = null;
+    for (const w of outputs.values()) if (!w.isDestroyed()) w.destroy();
+    outputs.clear();
+    app.quit();
+  });
+}
+
+function listScreens() {
+  const primary = screen.getPrimaryDisplay();
+  const controlDisplay = controlWin ? screen.getDisplayMatching(controlWin.getBounds()) : primary;
+  return screen.getAllDisplays().map((d, i) => ({
+    id: String(d.id),
+    label: d.label || `Screen ${i + 1}`,
+    width: d.size.width,
+    height: d.size.height,
+    primary: d.id === primary.id,
+    isControl: d.id === controlDisplay.id,
+    index: i + 1,
+  }));
+}
+
+function openOutput({ id, kind, displayId, name }) {
+  closeOutput(id);
+  const displays = screen.getAllDisplays();
+  const target = displays.find((d) => String(d.id) === String(displayId));
+  const controlDisplay = controlWin ? screen.getDisplayMatching(controlWin.getBounds()) : null;
+  // A real projector/TV gets a borderless full-screen window. If the chosen screen is the
+  // operator's own screen (or missing), open a normal window so the control panel stays usable.
+  const fullscreen = !!target && (!controlDisplay || target.id !== controlDisplay.id);
+  const b = target ? target.bounds : screen.getPrimaryDisplay().workArea;
+  const win = new BrowserWindow({
+    x: fullscreen ? b.x : b.x + 80,
+    y: fullscreen ? b.y : b.y + 80,
+    width: fullscreen ? b.width : 960,
+    height: fullscreen ? b.height : 540,
+    frame: !fullscreen,
+    fullscreen,
+    backgroundColor: '#000000',
+    title: name || 'Output',
+    autoHideMenuBar: true,
+    show: false,
+    webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, backgroundThrottling: false },
+  });
+  win.loadURL(pageUrl(`/${kind === 'stage' ? 'stage' : 'output'}?id=${encodeURIComponent(id)}`));
+  win.once('ready-to-show', () => {
+    win.show();
+    if (fullscreen) win.setBounds(b);
+    controlWin?.focus();
+  });
+  win.on('closed', () => {
+    if (outputs.get(id) === win) outputs.delete(id);
+    controlWin?.webContents.send('output:closed', id);
+  });
+  outputs.set(id, win);
+  return { fullscreen };
+}
+
+function closeOutput(id) {
+  const w = outputs.get(id);
+  if (w && !w.isDestroyed()) w.destroy();
+  outputs.delete(id);
+}
+
+function safeName(name) {
+  return name.replace(/[^a-zA-Z0-9._-]+/g, '_').slice(-80);
+}
+
+const IMAGE = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'svg', 'avif'];
+const VIDEO = ['mp4', 'webm', 'mov', 'm4v', 'mkv', 'ogv'];
+const AUDIO = ['mp3', 'wav', 'ogg', 'm4a', 'aac', 'flac'];
+
+ipcMain.handle('store:load', async () => {
+  try {
+    return JSON.parse(await fs.promises.readFile(storeFile(), 'utf8'));
+  } catch {
+    return null;
+  }
+});
+
+ipcMain.handle('store:save', async (_e, data) => {
+  const file = storeFile();
+  const tmp = file + '.tmp';
+  await fs.promises.mkdir(path.dirname(file), { recursive: true });
+  await fs.promises.writeFile(tmp, JSON.stringify(data));
+  // Keep one backup of the previous library in case anything goes wrong.
+  try { await fs.promises.copyFile(file, file + '.bak'); } catch {}
+  await fs.promises.rename(tmp, file);
+  return true;
+});
+
+ipcMain.handle('media:import', async () => {
+  const res = await dialog.showOpenDialog(controlWin, {
+    title: 'Import images, videos or audio',
+    properties: ['openFile', 'multiSelections'],
+    filters: [
+      { name: 'Media', extensions: [...IMAGE, ...VIDEO, ...AUDIO] },
+      { name: 'All files', extensions: ['*'] },
+    ],
+  });
+  if (res.canceled) return [];
+  await fs.promises.mkdir(mediaDir(), { recursive: true });
+  const out = [];
+  for (const file of res.filePaths) {
+    const ext = path.extname(file).slice(1).toLowerCase();
+    const kind = IMAGE.includes(ext) ? 'image' : VIDEO.includes(ext) ? 'video' : AUDIO.includes(ext) ? 'audio' : null;
+    if (!kind) continue;
+    const stored = `${crypto.randomUUID().slice(0, 8)}-${safeName(path.basename(file))}`;
+    await fs.promises.copyFile(file, path.join(mediaDir(), stored));
+    out.push({ name: path.basename(file, path.extname(file)), kind, url: `media://local/${encodeURIComponent(stored)}` });
+  }
+  return out;
+});
+
+ipcMain.handle('files:openText', async (_e, opts = {}) => {
+  const res = await dialog.showOpenDialog(controlWin, {
+    title: opts.title || 'Open files',
+    properties: ['openFile', 'multiSelections'],
+    filters: opts.filters || [{ name: 'Text', extensions: ['txt', 'json'] }],
+  });
+  if (res.canceled) return [];
+  return Promise.all(
+    res.filePaths.map(async (f) => ({ name: path.basename(f), text: await fs.promises.readFile(f, 'utf8') })),
+  );
+});
+
+ipcMain.handle('files:saveText', async (_e, { defaultName, text }) => {
+  const res = await dialog.showSaveDialog(controlWin, { defaultPath: defaultName });
+  if (res.canceled || !res.filePath) return false;
+  await fs.promises.writeFile(res.filePath, text);
+  return true;
+});
+
+ipcMain.handle('screens:list', () => listScreens());
+ipcMain.handle('output:open', (_e, cfg) => openOutput(cfg));
+ipcMain.handle('output:close', (_e, id) => closeOutput(id));
+ipcMain.handle('output:list', () => [...outputs.keys()]);
+
+app.whenReady().then(() => {
+  protocol.handle('app', (req) => {
+    const { pathname } = new URL(req.url);
+    const file = path.normalize(path.join(DIST, decodeURIComponent(pathname)));
+    if (!file.startsWith(DIST)) return new Response('Not found', { status: 404 });
+    return net.fetch(pathToFileURL(file).toString());
+  });
+  protocol.handle('media', (req) => {
+    const { pathname } = new URL(req.url);
+    const file = path.normalize(path.join(mediaDir(), decodeURIComponent(pathname)));
+    if (!file.startsWith(mediaDir())) return new Response('Not found', { status: 404 });
+    // Pass range headers through so videos can seek.
+    return net.fetch(pathToFileURL(file).toString(), { headers: req.headers });
+  });
+
+  createControlWindow();
+  const notify = () => controlWin?.webContents.send('screens:changed', listScreens());
+  screen.on('display-added', notify);
+  screen.on('display-removed', notify);
+  screen.on('display-metrics-changed', notify);
+});
+
+app.on('window-all-closed', () => app.quit());

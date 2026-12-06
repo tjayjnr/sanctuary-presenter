@@ -1,0 +1,30 @@
+# Church presentation app: architecture and phased plan
+
+Working name: **Sanctuary Presenter** (placeholder, easy to rename).
+
+## Stack (recommended)
+
+- **Electron + React + TypeScript + Vite.** A desktop app is required because we need to open full-screen windows on specific projectors/TVs, use cameras and microphones, and work offline during service. Electron runs on Windows and Mac from one codebase and has the most mature multi-display support. (Tauri is lighter, but its webview differs between Windows and Mac, which makes video playback and camera capture less predictable.)
+- **Output windows** (audience screen, stage display, extra screens) are separate full-screen windows. The control panel sends them "what is live" over a local channel, so every screen updates instantly with no network.
+- **Storage:** local files in the app's data folder (songs, themes, service plans, media). Everything works offline. Cloud sync can be added later.
+- **Bibles:** bundled offline, public-domain translations only.
+
+## Honest constraints
+
+1. **Bible versions.** KJV, ASV, YLT, Webster, Bible in Basic English and the New Heart English Bible are public domain and ship with the app. NIV, NKJV, ESV, NLT, AMP and similar are copyrighted. Showing them needs a licence (for example through API.Bible, which offers some of them for church use with a key, or direct publisher permission). We can add an "import licensed version" path later.
+2. **Spotify / Apple Music lyrics.** Neither offers lyrics through a public API, so linking them cannot pull lyrics. The legal routes are **CCLI SongSelect** (most churches already hold a CCLI licence, and SongSelect exports lyric files we can import) or a paid lyrics API such as Musixmatch. Spotify can still be linked later for playing music.
+3. **Live verse detection.** Needs speech-to-text. Options: a local Whisper model (free, offline, needs a decent PC) or a cloud service (Deepgram / OpenAI, roughly $0.25 to $0.50 per hour of sermon). The hard part, recognising spoken references like "first Corinthians thirteen verse four", is already built in version 1.
+4. **Music playback (Spotify / Apple Music).** Spotify: the app remote-controls the Spotify app on the same PC (search, play, pause, skip, now-playing on the stage display). Needs Spotify Premium and a free Spotify developer app; since Feb/Mar 2026 Spotify limits development apps to Premium accounts and 5 users. Apple Music: possible through MusicKit, but needs a paid Apple Developer account ($99/yr) and a DRM-capable Electron build; planned after Spotify. Personal streaming plans are licensed for personal use, so check public-performance licensing. Local audio files (MP3 etc.) play directly in the app.
+5. **AI assistant.** Uses Claude or ChatGPT through your own API key. Typical church use costs a few dollars a month.
+
+## Phases
+
+| Phase | What you get |
+|---|---|
+| **1. Core (building now)** | Song library and lyrics editor, offline Bibles with reference search and spoken-reference detection from typed or pasted text, themes and backgrounds, service order, preview vs live, audience output on any screen, stage display (current, next, clock, timer), countdown timer, images and videos, keyboard control |
+| 2. Live input | Microphone verse detection (Whisper), camera feeds as live sources, PowerPoint/PDF/Keynote import, audio playback |
+| 3. Design studio | Slide and flier designer with professional templates, text effects, shapes, image tools, export to PNG/PDF for social media |
+| 4. Planning, AI and music | Weekly service planner with calendar and reminders, team roles, AI assistant (generate slides, fliers, lyrics formatting, sermon notes), CCLI SongSelect import, Spotify playback control, then Apple Music |
+| 5. Polish and release | Windows installer and Mac app (signed), auto-update, backups and cloud sync |
+
+Guesses I made (please correct): one main operator laptop; one projector plus optionally one stage monitor; English first.

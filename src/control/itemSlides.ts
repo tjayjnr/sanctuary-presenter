@@ -1,0 +1,101 @@
+import { useEffect, useState } from 'react';
+import type { Library, ServiceItem, Slide, Theme } from '../types';
+import { BOOKS, formatRef, getVerses, loadBible, validateRef, type BibleData } from '../lib/bible';
+import { songSlides } from '../lib/songs';
+import { resolveTheme } from '../lib/themes';
+
+export function itemTitle(item: ServiceItem, lib: Library): string {
+  switch (item.type) {
+    case 'song':
+      return lib.songs.find((s) => s.id === item.songId)?.title ?? 'Missing song';
+    case 'scripture':
+      return item.ref.verseEnd >= 999 ? `${BOOKS[item.ref.book].name} ${item.ref.chapter} (${item.version})` : `${formatRef(item.ref)} (${item.version})`;
+    case 'media':
+      return lib.media.find((m) => m.id === item.mediaId)?.name ?? 'Missing media';
+    case 'countdown':
+      return `Countdown ${Math.round(item.seconds / 60)} min`;
+    case 'slides':
+      return item.title || 'Slides';
+    case 'header':
+      return item.title;
+  }
+}
+
+export function itemTheme(item: ServiceItem, lib: Library): Theme {
+  const s = lib.settings;
+  const own = 'themeId' in item ? item.themeId : undefined;
+  if (item.type === 'scripture') return resolveTheme(own, lib.themes, s.scriptureThemeId);
+  if (item.type === 'song') {
+    const song = lib.songs.find((x) => x.id === item.songId);
+    return resolveTheme(own ?? song?.themeId, lib.themes, s.songThemeId);
+  }
+  return resolveTheme(own, lib.themes, s.songThemeId);
+}
+
+export function scriptureSlides(bible: BibleData, item: Extract<ServiceItem, { type: 'scripture' }>, perSlide: number): Slide[] {
+  const ref = validateRef(bible, item.ref);
+  if (!ref) return [];
+  const verses = getVerses(bible, ref);
+  const slides: Slide[] = [];
+  const n = Math.max(1, perSlide);
+  for (let i = 0; i < verses.length; i += n) {
+    const group = verses.slice(i, i + n);
+    const first = group[0].n;
+    const last = group[group.length - 1].n;
+    slides.push({
+      id: `${item.id}-${first}`,
+      kind: 'scripture',
+      text: group.length > 1 ? group.map((v) => `${v.n} ${v.text}`).join(' ') : group[0].text,
+      reference: `${BOOKS[ref.book].name} ${ref.chapter}:${first}${last > first ? '-' + last : ''} ${item.version}`,
+      label: `Verse ${first}${last > first ? '-' + last : ''}`,
+    });
+  }
+  return slides;
+}
+
+export function buildSlidesSync(item: ServiceItem, lib: Library, bible?: BibleData): Slide[] {
+  switch (item.type) {
+    case 'song': {
+      const song = lib.songs.find((s) => s.id === item.songId);
+      return song ? songSlides(song, lib.settings.showSongFooter) : [];
+    }
+    case 'scripture':
+      return bible ? scriptureSlides(bible, item, lib.settings.versesPerSlide) : [];
+    case 'media': {
+      const m = lib.media.find((x) => x.id === item.mediaId);
+      if (!m || m.kind === 'audio') return [];
+      return [{ id: item.id, kind: 'media', label: m.name, media: { url: m.url, kind: m.kind, loop: false, fit: 'contain' } }];
+    }
+    case 'countdown':
+      return [{ id: item.id, kind: 'countdown', label: item.label }];
+    case 'slides':
+      return item.body
+        .split(/^\s*---\s*$/m)
+        .map((t) => t.trim())
+        .filter(Boolean)
+        .map((text, i) => ({ id: `${item.id}-${i}`, kind: 'text' as const, text, label: `Slide ${i + 1}` }));
+    case 'header':
+      return [];
+  }
+}
+
+export async function buildSlides(item: ServiceItem, lib: Library): Promise<Slide[]> {
+  const slides = item.type === 'scripture' ? buildSlidesSync(item, lib, await loadBible(item.version)) : buildSlidesSync(item, lib);
+  return item.notes ? slides.map((s) => ({ ...s, notes: item.notes })) : slides;
+}
+
+export function useItemSlides(item: ServiceItem | null, lib: Library): Slide[] {
+  const [slides, setSlides] = useState<Slide[]>(() => (item && item.type !== 'scripture' ? buildSlidesSync(item, lib) : []));
+  useEffect(() => {
+    let alive = true;
+    if (!item) {
+      setSlides([]);
+      return;
+    }
+    buildSlides(item, lib).then((s) => alive && setSlides(s));
+    return () => {
+      alive = false;
+    };
+  }, [item, lib]);
+  return slides;
+}

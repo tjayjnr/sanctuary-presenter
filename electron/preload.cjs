@@ -1,0 +1,25 @@
+const { contextBridge, ipcRenderer } = require('electron');
+
+contextBridge.exposeInMainWorld('sp', {
+  isElectron: true,
+  platform: process.platform,
+  loadStore: () => ipcRenderer.invoke('store:load'),
+  saveStore: (data) => ipcRenderer.invoke('store:save', data),
+  importMedia: () => ipcRenderer.invoke('media:import'),
+  openTextFiles: (opts) => ipcRenderer.invoke('files:openText', opts),
+  saveTextFile: (defaultName, text) => ipcRenderer.invoke('files:saveText', { defaultName, text }),
+  listScreens: () => ipcRenderer.invoke('screens:list'),
+  openOutput: (cfg) => ipcRenderer.invoke('output:open', cfg),
+  closeOutput: (id) => ipcRenderer.invoke('output:close', id),
+  listOpenOutputs: () => ipcRenderer.invoke('output:list'),
+  onScreensChanged: (cb) => {
+    const fn = (_e, s) => cb(s);
+    ipcRenderer.on('screens:changed', fn);
+    return () => ipcRenderer.removeListener('screens:changed', fn);
+  },
+  onOutputClosed: (cb) => {
+    const fn = (_e, id) => cb(id);
+    ipcRenderer.on('output:closed', fn);
+    return () => ipcRenderer.removeListener('output:closed', fn);
+  },
+});

@@ -8,8 +8,10 @@ import { SongsPanel } from './SongsPanel';
 import { BiblePanel } from './BiblePanel';
 import { MediaPanel } from './MediaPanel';
 import { ThemesPanel } from './ThemesPanel';
+import { MusicPanel } from './MusicPanel';
 import { SlideGrid } from './SlideGrid';
 import { Bin } from './Bin';
+import { DEFAULT_SIZES, startDrag, usePanelSizes } from './layout';
 import { Monitors } from './Monitors';
 import { TimerPanel } from './TimerPanel';
 import { OutputsDialog, toggleOutput, useOutputs } from './OutputsDialog';
@@ -66,7 +68,7 @@ interface Ctl {
 const CtlContext = createContext<Ctl>(null!);
 export const useCtl = () => useContext(CtlContext);
 
-type Tab = 'service' | 'songs' | 'bible' | 'media' | 'themes';
+type Tab = 'service' | 'songs' | 'bible' | 'media' | 'music' | 'themes';
 
 export function ControlApp() {
   const lib = useLib();
@@ -85,6 +87,7 @@ export function ControlApp() {
   const [aboutOpen, setAboutOpen] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
   const updates = useUpdates();
+  const { sizes, set: setSize } = usePanelSizes();
   const outputs = useOutputs();
   useAppearance(lib.settings.uiTheme, lib.settings.uiAccent);
 
@@ -306,6 +309,7 @@ export function ControlApp() {
     { id: 'songs', label: 'Songs', icon: 'music', key: 'F2' },
     { id: 'bible', label: 'Bible', icon: 'book', key: 'F3' },
     { id: 'media', label: 'Media', icon: 'image', key: '' },
+    { id: 'music', label: 'Music', icon: 'headphones', key: '' },
     { id: 'themes', label: 'Themes', icon: 'palette', key: '' },
   ];
 
@@ -381,7 +385,7 @@ export function ControlApp() {
             </button>
           </div>
         </header>
-        <div className="main">
+        <div className="main" style={{ gridTemplateColumns: `${sizes.left}px 1fr ${sizes.right}px` }}>
           <aside className="sidebar">
             <div className="sidebar-title">{tabs.find((t) => t.id === tab)?.label}</div>
             <div className="sidebar-body">
@@ -389,12 +393,25 @@ export function ControlApp() {
               {tab === 'songs' && <SongsPanel />}
               {tab === 'bible' && <BiblePanel />}
               {tab === 'media' && <MediaPanel />}
+              {tab === 'music' && <MusicPanel />}
               {tab === 'themes' && <ThemesPanel />}
             </div>
           </aside>
           <section className="center">
+            <div
+              className="splitter x left"
+              title="Drag to resize (double-click to reset)"
+              onPointerDown={(e) => startDrag(e, 'x', sizes.left, 1, (v) => setSize('left', v))}
+              onDoubleClick={() => setSize('left', DEFAULT_SIZES.left)}
+            />
             <SlideGrid />
-            <Bin />
+            <Bin height={sizes.bin} onResize={(v) => setSize('bin', v)} />
+            <div
+              className="splitter x right"
+              title="Drag to resize (double-click to reset)"
+              onPointerDown={(e) => startDrag(e, 'x', sizes.right, -1, (v) => setSize('right', v))}
+              onDoubleClick={() => setSize('right', DEFAULT_SIZES.right)}
+            />
           </section>
           <aside className="rightcol">
             <Monitors />

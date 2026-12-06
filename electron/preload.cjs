@@ -45,3 +45,10 @@ contextBridge.exposeInMainWorld('spAI', {
   image: (req) => ipcRenderer.invoke('ai:image', req),
   saveImage: (name, dataUrl) => ipcRenderer.invoke('ai:saveImage', { name, dataUrl }),
 });
+
+contextBridge.exposeInMainWorld('spSpotify', {
+  status: () => ipcRenderer.invoke('spotify:status'),
+  login: (clientId) => ipcRenderer.invoke('spotify:login', clientId),
+  logout: () => ipcRenderer.invoke('spotify:logout'),
+  api: (method, path, body) => ipcRenderer.invoke('spotify:api', method, path, body),
+});

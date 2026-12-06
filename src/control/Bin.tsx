@@ -8,11 +8,12 @@ import { toast } from '../components/Toast';
 import { useCtl } from './ControlApp';
 import { setItemTheme } from './SlideGrid';
 import { itemTheme, itemTitle } from './itemSlides';
+import { DEFAULT_SIZES, startDrag } from './layout';
 
 const SAMPLE = { id: 'bin-sample', kind: 'text' as const, text: 'Amazing grace' };
 
 /** Bottom strip: quick access to themes/backgrounds and media while running the service. */
-export function Bin() {
+export function Bin({ height, onResize }: { height: number; onResize: (v: number) => void }) {
   const lib = useLib();
   const ctl = useCtl();
   const [tab, setTab] = useState<'themes' | 'media' | null>('themes');
@@ -42,7 +43,15 @@ export function Bin() {
   const mediaItem = (m: MediaItem): ServiceItem => ({ id: `lib-${m.id}`, type: 'media', mediaId: m.id });
 
   return (
-    <div className={`bin ${tab ? 'open' : ''}`}>
+    <div className={`bin ${tab ? 'open' : ''}`} style={{ ['--bin-h' as string]: `${height}px` }}>
+      {tab && (
+        <div
+          className="splitter y"
+          title="Drag to resize (double-click to reset)"
+          onPointerDown={(e) => startDrag(e, 'y', height, -1, onResize)}
+          onDoubleClick={() => onResize(DEFAULT_SIZES.bin)}
+        />
+      )}
       <div className="bin-head">
         <button className={`bin-tab ${tab === 'themes' ? 'active' : ''}`} onClick={() => setTab(tab === 'themes' ? null : 'themes')}>
           <Icon name="palette" size={14} /> Backgrounds

@@ -9,6 +9,7 @@ import { useCtl } from './ControlApp';
 import { uid } from '../lib/util';
 import { BibleLibraryDialog } from './BibleLibraryDialog';
 import { crossRefsFor, loadCrossRefs } from '../lib/scriptureData';
+import { searchStories } from '../lib/storySearch';
 
 type Mode = 'browse' | 'search' | 'detect';
 
@@ -121,6 +122,13 @@ function Browse({ bible, onShow, onAdd }: { bible: BibleData; onShow: (r: BibleR
   const [chapter, setChapter] = useState<number | null>(null);
   const [range, setRange] = useState<[number, number] | null>(null);
   const parsed = useMemo(() => (q.trim() ? parseReference(q) : null), [q]);
+  const stories = useMemo(() => (!parsed && q.trim().length >= 3 ? searchStories(q) : []), [q, parsed]);
+  const openStory = (r: BibleRef, live = false) => {
+    setBook(r.book);
+    setChapter(r.chapter);
+    setRange([r.verseStart, r.verseEnd]);
+    onShow(r, live);
+  };
   const lib = useLib();
   const order = lib.settings.bookOrder ?? 'canonical';
   const setOrder = (o: 'canonical' | 'alpha') => update((d) => void (d.settings.bookOrder = o));
@@ -143,8 +151,8 @@ function Browse({ bible, onShow, onAdd }: { bible: BibleData; onShow: (r: BibleR
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="John 3:16, 1 Cor 13 4-7, Ps 23"
-            onKeyDown={(e) => e.key === 'Enter' && submit(e.shiftKey)}
+            placeholder="John 3:16, Ps 23, or a story: the ten virgins"
+            onKeyDown={(e) => e.key === 'Enter' && (parsed ? submit(e.shiftKey) : stories[0] && openStory(stories[0].ref, e.shiftKey))}
           />
         </div>
         {parsed && (
@@ -153,7 +161,21 @@ function Browse({ bible, onShow, onAdd }: { bible: BibleData; onShow: (r: BibleR
           </button>
         )}
       </div>
-      {q && <div className="hint-line">{parsed ? `${formatRef({ ...parsed.ref, verseEnd: parsed.wholeChapter ? parsed.ref.verseStart : parsed.ref.verseEnd })}${parsed.wholeChapter ? ' (whole chapter)' : ''} · Enter = preview, Shift+Enter = live` : 'Keep typing a reference…'}</div>}
+      {stories.length > 0 && (
+        <div className="story-results">
+          <div className="group-label">Stories and passages</div>
+          {stories.map((h) => (
+            <div key={h.title} className="verse-row story-row" onClick={() => openStory(h.ref)} onDoubleClick={() => openStory(h.ref, true)} title="Click to preview, double-click to go live">
+              <span className="story-title">{h.title}</span>
+              <span className="vref">{h.refText}</span>
+              <button className="icon-btn sm" title="Add the whole passage to the show" onClick={(e) => (e.stopPropagation(), onAdd(h.ref))}>
+                <Icon name="plus" size={13} />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+      {q && !stories.length && <div className="hint-line">{parsed ? `${formatRef({ ...parsed.ref, verseEnd: parsed.wholeChapter ? parsed.ref.verseStart : parsed.ref.verseEnd })}${parsed.wholeChapter ? ' (whole chapter)' : ''} · Enter = preview, Shift+Enter = live` : 'Keep typing a reference…'}</div>}
       <div className="list bible-browse">
         {book === null && (
           <>

@@ -9,7 +9,7 @@ import { DesignView, type MediaLookup } from '../../components/DesignView';
 import { Icon } from '../../components/Icon';
 import { toast } from '../../components/Toast';
 import { putFile } from '../../lib/webmedia';
-import { uid } from '../../lib/util';
+import { uid, MOD } from '../../lib/util';
 import { useCtl } from '../ControlApp';
 import { saveImageToMedia } from '../../ai/media';
 
@@ -200,7 +200,7 @@ export function Designer({ id, onClose }: { id: string; onClose: () => void }) {
         <input className="designer-name" value={d.name} onChange={(e) => change((x) => void (x.name = e.target.value), false)} aria-label="Design name" />
         <span className="muted">{d.w} × {d.h}</span>
         <div className="grow" />
-        <button className="btn sm" onClick={undo} disabled={!history.current.length} title="Undo (Ctrl+Z)">Undo</button>
+        <button className="btn sm" onClick={undo} disabled={!history.current.length} title={`Undo (${MOD}Z)`}>Undo</button>
         <button className="btn sm" onClick={download} disabled={!!busy}><Icon name="download" size={14} /> Download PNG</button>
         <button className="btn sm" onClick={() => toMedia(false)} disabled={!!busy}><Icon name="image" size={14} /> Save to Media</button>
         <button className="btn sm btn-primary" onClick={() => toMedia(true)} disabled={!!busy}><Icon name="live" size={14} /> Add to service</button>
@@ -308,7 +308,7 @@ export function Designer({ id, onClose }: { id: string; onClose: () => void }) {
                   <label className="field"><span>Darken {Math.round((d.bg.dim ?? 0) * 100)}%</span><input type="range" min={0} max={0.85} step={0.05} value={d.bg.dim ?? 0} onChange={(e) => change((x) => void (x.bg.dim = Number(e.target.value)), false)} /></label>
                 </>
               )}
-              <p className="muted small">Click anything on the design to change it. Drag to move it, and drag the corner dot to resize. Arrow keys nudge, Delete removes, Ctrl+D duplicates.</p>
+              <p className="muted small">Click anything on the design to change it. Drag to move it, and drag the corner dot to resize. Arrow keys nudge, Delete removes, {MOD}D duplicates.</p>
             </>
           )}
         </aside>

@@ -4,7 +4,7 @@ import { Icon } from '../components/Icon';
 import { toast } from '../components/Toast';
 import { SlideView } from '../components/SlideView';
 import { getLib, update, useLib } from '../lib/store';
-import { uid } from '../lib/util';
+import { uid, MOD } from '../lib/util';
 import { parseSections } from '../lib/songs';
 import { formatRef, getVerses, loadBible, validateRef, BOOKS } from '../lib/bible';
 import { saveImageToMedia } from './media';
@@ -206,7 +206,7 @@ function Prompt({ value, onChange, placeholder, onGo, busy, label, rows = 3, exa
           </div>
         )}
         <span className="grow" />
-        <span className="muted xsmall">Ctrl+Enter</span>
+        <span className="muted xsmall">{MOD}Enter</span>
         <button className="btn btn-primary" disabled={busy || !value.trim()} onClick={onGo}>
           <Icon name="wand" /> {busy ? 'Working…' : label}
         </button>

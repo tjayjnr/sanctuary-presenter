@@ -252,7 +252,7 @@ export function BandApp() {
         <section className="band-card">
           <div className="band-head"><h2>Output</h2></div>
           <Slider label="Master volume" v={p.master} set={(v) => set({ master: v })} />
-          <p className="muted small">Tip: choose which speakers or interface this window plays through in Windows sound settings (App volume and device preferences). Keyboard: T taps tempo, arrow keys nudge it.</p>
+          <p className="muted small">Tip: choose which speakers or interface this window plays through in Windows sound settings (App volume and device preferences), or on a Mac in System Settings → Sound. Keyboard: T taps tempo, arrow keys nudge it.</p>
         </section>
       </main>
     </div>

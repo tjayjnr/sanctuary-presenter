@@ -23,10 +23,14 @@ function sendUpdate(s) {
 }
 function setupUpdater() {
   if (!autoUpdater || !app.isPackaged) return;
-  autoUpdater.autoDownload = true;
+  // Mac builds are not signed by Apple yet, and macOS only installs updates in place for signed apps,
+  // so on a Mac the app says a new version is out and opens the download page instead.
+  autoUpdater.autoDownload = !IS_MAC;
   autoUpdater.autoInstallOnAppQuit = true;
   autoUpdater.on('checking-for-update', () => sendUpdate({ state: 'checking', message: '' }));
-  autoUpdater.on('update-available', (i) => sendUpdate({ state: 'downloading', version: i.version, percent: 0 }));
+  autoUpdater.on('update-available', (i) =>
+    sendUpdate(IS_MAC ? { state: 'manual', version: i.version, url: RELEASES } : { state: 'downloading', version: i.version, percent: 0 }),
+  );
   autoUpdater.on('update-not-available', () => sendUpdate({ state: 'none' }));
   autoUpdater.on('download-progress', (p) => sendUpdate({ state: 'downloading', percent: Math.round(p.percent) }));
   autoUpdater.on('update-downloaded', (i) => sendUpdate({ state: 'ready', version: i.version }));
@@ -37,6 +41,8 @@ function setupUpdater() {
 }
 
 const DEV_URL = process.env.VITE_DEV_SERVER_URL;
+const IS_MAC = process.platform === 'darwin';
+const RELEASES = 'https://github.com/tjayjnr/sanctuary-presenter/releases/latest';
 const DIST = path.join(__dirname, '..', 'dist');
 
 protocol.registerSchemesAsPrivileged([
@@ -132,7 +138,9 @@ function openOutput({ id, kind, displayId, name }) {
     width: fullscreen ? b.width : 960,
     height: fullscreen ? b.height : 540,
     frame: !fullscreen,
-    fullscreen,
+    // On a Mac, real full screen opens a new Space with an animation; simple full screen covers the
+    // projector (menu bar included) straight away.
+    fullscreen: fullscreen && !IS_MAC,
     backgroundColor: '#000000',
     title: name || 'Output',
     autoHideMenuBar: true,
@@ -142,7 +150,10 @@ function openOutput({ id, kind, displayId, name }) {
   win.loadURL(pageUrl(`/${kind === 'stage' ? 'stage' : 'output'}?id=${encodeURIComponent(id)}`));
   win.once('ready-to-show', () => {
     win.show();
-    if (fullscreen) win.setBounds(b);
+    if (fullscreen) {
+      win.setBounds(b);
+      if (IS_MAC) win.setSimpleFullScreen(true);
+    }
     controlWin?.focus();
   });
   win.on('closed', () => {

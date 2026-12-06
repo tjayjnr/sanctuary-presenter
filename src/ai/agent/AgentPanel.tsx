@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { MOD } from '../../lib/util';
 import { Icon } from '../../components/Icon';
 import { toast } from '../../components/Toast';
 import { useCtl } from '../../control/ControlApp';
@@ -113,7 +114,7 @@ export function AgentPanel({ onClose }: { onClose: () => void }) {
         <button className="icon-btn sm" title="AI settings: keys and models" onClick={() => setSettings(true)}>
           <Icon name="key" size={15} />
         </button>
-        <button className="icon-btn sm" title="Close (Ctrl+K)" onClick={onClose}>
+        <button className="icon-btn sm" title={`Close (${MOD}K)`} onClick={onClose}>
           <Icon name="x" size={15} />
         </button>
       </div>

@@ -1,0 +1,104 @@
+name: Build apps
+
+# Builds the Windows installer and the Mac apps (Apple Silicon and Intel).
+# When package.json has a version that has no complete GitHub Release yet (on a push to main or a
+# manual run), it publishes that release with both. Installed apps find it via "Check for updates".
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['package.json']
+
+permissions:
+  contents: write
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
+      publish: ${{ steps.ver.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Is this version already released?
+        id: ver
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          v=$(node -p "require('./package.json').version")
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          assets=$(gh release view "v$v" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' 2>/dev/null || true)
+          if echo "$assets" | grep -q '^latest.yml$' && echo "$assets" | grep -q '^latest-mac.yml$'; then
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npx electron-builder --win nsis --x64 --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: |
+            release/*.exe
+            release/*.exe.blockmap
+            release/latest.yml
+
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Build Mac apps (ad-hoc signed until there is an Apple developer certificate)
+        run: npx electron-builder --mac --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac
+          path: |
+            release/*.dmg
+            release/*.zip
+            release/*.blockmap
+            release/latest-mac.yml
+
+  publish:
+    needs: [version, windows, mac]
+    if: needs.version.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - name: Publish release v${{ needs.version.outputs.version }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          v=${{ needs.version.outputs.version }}
+          ls -la out
+          # A release missing its update files is a leftover from a failed run: replace it.
+          gh release delete "v$v" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag 2>/dev/null || true
+          cat > notes.md <<NOTES
+          **Windows:** download **Sanctuary-Presenter-Setup-$v.exe** and run it.
+
+          **Mac:** download the **.dmg** for your Mac (**arm64** for Apple M1/M2/M3/M4 chips, **x64** for older Intel Macs; Apple menu → About This Mac shows which). Open it and drag Sanctuary Presenter into Applications. The first time, macOS says it can't check the app: open **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
+
+          Installed copies check for updates by themselves (✦ About → Check for updates).
+          NOTES
+          sed -i 's/^          //' notes.md
+          gh release create "v$v" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Sanctuary Presenter $v" \
+            --notes-file notes.md out/*

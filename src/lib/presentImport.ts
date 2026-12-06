@@ -101,5 +101,5 @@ export async function importPresentationFile(file: File, onProgress?: (msg: stri
     return { title, media: await storeImages(title, blobs, uid('deck_')), via: 'PDF' };
   }
   if (/\.pptx$/i.test(file.name)) return { title, texts: await pptxTexts(bytes), via: 'text' };
-  throw new Error('In the web version, import PDF or .pptx files. For full-picture PowerPoint slides use the Windows app or save as PDF.');
+  throw new Error('In the web version, import PDF or .pptx files. For full-picture PowerPoint slides use the desktop app or save as PDF.');
 }

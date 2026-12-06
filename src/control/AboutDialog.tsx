@@ -5,6 +5,8 @@ import { Icon } from '../components/Icon';
 import { exportLibrary, importLibrary } from '../lib/store';
 import { toast } from '../components/Toast';
 
+const RELEASES = 'https://github.com/tjayjnr/sanctuary-presenter/releases/latest';
+
 export function useUpdates() {
   const [status, setStatus] = useState<UpdateStatus>({ state: 'idle' });
   const [version, setVersion] = useState(__APP_VERSION__);
@@ -27,6 +29,8 @@ function describe(s: UpdateStatus) {
       return `Downloading version ${s.version ?? ''}… ${s.percent ?? 0}%`;
     case 'ready':
       return `Version ${s.version} is ready. It installs when you restart (or the next time you close the app).`;
+    case 'manual':
+      return `Version ${s.version} is out. Download it, open the file and drag Sanctuary Presenter into Applications to replace this one. Your songs, services and settings are kept.`;
     case 'error':
       return `Could not check for updates: ${s.message}`;
     case 'unavailable':
@@ -52,7 +56,13 @@ export function AboutDialog({ onClose, updates }: { onClose: () => void; updates
       </div>
       <h3>Software updates</h3>
       {web ? (
-        <p className="muted">The web version is always up to date. Reload the page to get the newest changes.</p>
+        <>
+          <p className="muted">The web version is always up to date. Reload the page to get the newest changes.</p>
+          <p className="muted small">
+            For projectors, the phone remote, lighting and working offline, install the desktop app for Windows or Mac:{' '}
+            <a href={RELEASES} target="_blank" rel="noreferrer">download page</a>.
+          </p>
+        </>
       ) : (
         <>
           <p className={status.state === 'error' ? 'error-text' : ''}>{describe(status)}</p>
@@ -65,6 +75,11 @@ export function AboutDialog({ onClose, updates }: { onClose: () => void; updates
             <button className="btn btn-primary" disabled={status.state === 'checking' || status.state === 'downloading'} onClick={() => window.sp!.checkForUpdates()}>
               <Icon name="restart" /> Check for updates
             </button>
+            {status.state === 'manual' && (
+              <button className="btn btn-live" onClick={() => window.open(status.url || RELEASES, '_blank')}>
+                <Icon name="download" /> Download version {status.version}
+              </button>
+            )}
             {status.state === 'ready' && (
               <button className="btn btn-live" onClick={() => window.sp!.installUpdate()}>
                 <Icon name="download" /> Restart to update

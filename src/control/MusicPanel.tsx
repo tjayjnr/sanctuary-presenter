@@ -42,7 +42,7 @@ export function MusicPanel() {
     return (
       <div className="panel">
         <div className="empty">
-          Spotify control works in the Windows app. Download it from the website, then open the Music tab there.
+          Spotify control works in the desktop app (Windows or Mac). Download it from the website, then open the Music tab there.
         </div>
       </div>
     );

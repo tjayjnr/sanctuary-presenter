@@ -370,7 +370,7 @@ function Detect({ bible, onShow, onAdd }: { bible: BibleData; onShow: (r: BibleR
     const mode = await listenSupported();
     if (!mode)
       return setListenErr(
-        window.spSpeech ? 'Listening uses your OpenAI key. Open Assistant and add an OpenAI key, then try again.' : 'Use Chrome or Edge for listening in the web version, or the Windows app.',
+        window.spSpeech ? 'Listening uses your OpenAI key. Open Assistant and add an OpenAI key, then try again.' : 'Use Chrome or Edge for listening in the web version, or the desktop app.',
       );
     try {
       listener.current = await startListening({

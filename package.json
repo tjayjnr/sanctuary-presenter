@@ -1,7 +1,7 @@
 {
   "name": "sanctuary-presenter",
   "productName": "Sanctuary Presenter",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Church presentation software: lyrics, scripture, themes, multi-screen output",
   "main": "electron/main.cjs",
   "private": true,
@@ -38,8 +38,33 @@
       ]
     },
     "mac": {
-      "target": "dmg",
-      "category": "public.app-category.productivity"
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "category": "public.app-category.productivity",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "artifactName": "Sanctuary-Presenter-${version}-mac-${arch}.${ext}",
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "Sanctuary Presenter listens for Bible verses, live captions and the band tempo only when you switch those on.",
+        "NSCameraUsageDescription": "Sanctuary Presenter shows a camera on the screens only when you add one.",
+        "NSLocalNetworkUsageDescription": "Sanctuary Presenter talks to the phone remote and the stage lights on your church network.",
+        "NSAppleEventsUsageDescription": "Sanctuary Presenter asks Keynote to turn PowerPoint files into slides."
+      }
     },
     "nsis": {
       "oneClick": false,
@@ -53,7 +78,10 @@
         "repo": "sanctuary-presenter",
         "releaseType": "release"
       }
-    ]
+    ],
+    "dmg": {
+      "title": "Sanctuary Presenter"
+    }
   },
   "devDependencies": {
     "@fontsource/bebas-neue": "^5.3.0",

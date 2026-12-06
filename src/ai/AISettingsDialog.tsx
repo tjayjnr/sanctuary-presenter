@@ -27,7 +27,7 @@ export function AISettingsDialog({ onClose }: { onClose: () => void }) {
       <p className="muted" style={{ marginTop: 0 }}>
         The assistant uses your church's own Claude or ChatGPT account, so you only pay for what you use (usually a few dollars a month).
         {window.spAI
-          ? ' Keys are encrypted by Windows on this computer and are only sent to Anthropic or OpenAI.'
+          ? ' Keys are encrypted by this computer’s secure storage (Windows protection or the Mac keychain) and are only sent to Anthropic or OpenAI.'
           : ' In the web version keys are kept in this browser only. Use the desktop app on shared computers.'}
       </p>
       {keys && window.spAI && !keys.secure && <p className="error-text">Secure key storage is not available on this computer, so keys cannot be saved.</p>}

@@ -238,7 +238,7 @@ function OverlaySection() {
     <div className="overlay-box">
       <h3>Livestream overlay (OBS, vMix, Streamlabs)</h3>
       {!sp ? (
-        <p className="muted small">In the browser version, tick “Livestream lower third” on an output above and capture that window with a green-screen (chroma key) filter. The Windows app also gives you a see-through browser source address.</p>
+        <p className="muted small">In the browser version, tick “Livestream lower third” on an output above and capture that window with a green-screen (chroma key) filter. The desktop app also gives you a see-through browser source address.</p>
       ) : (
         <>
           <p className="muted small">Lyrics and scripture appear over your camera with no green screen. In OBS: Sources, +, Browser, paste an address below, set width 1920 and height 1080.</p>

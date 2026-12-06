@@ -18,3 +18,8 @@ export function nextSunday() {
   d.setDate(d.getDate() + ((7 - d.getDay()) % 7 || 7));
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
+
+/** True on a Mac (desktop app or browser). */
+export const IS_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+/** The shortcut modifier as people read it: ⌘ on a Mac, Ctrl elsewhere. */
+export const MOD = IS_MAC ? '⌘' : 'Ctrl+';

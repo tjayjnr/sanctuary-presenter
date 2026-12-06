@@ -65,7 +65,7 @@ export function LightingDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <Modal title="Stage lighting" wide onClose={onClose}>
-      {!window.spDmx && <p className="warn small">Lighting control works in the Windows app (it sends Art-Net or sACN on your network). Here you can set it up and try the scenes.</p>}
+      {!window.spDmx && <p className="warn small">Lighting control works in the desktop app (it sends Art-Net or sACN on your network). Here you can set it up and try the scenes.</p>}
       <div className="dz-row">
         <label className="check big-toggle"><input type="checkbox" checked={l.on} onChange={(e) => setL((x) => void (x.on = e.target.checked))} /> <span>{l.on ? 'Lighting control is on' : 'Lighting control is off'}</span></label>
         <div className="grow" />

@@ -1,6 +1,6 @@
 // PowerPoint / PDF import, main-process side.
 // PowerPoint files become pictures, one per slide: through PowerPoint itself when it is installed
-// (Windows), else through LibreOffice (to PDF, then rendered in the window), else the window falls
+// (Windows) or Keynote (Mac), else through LibreOffice (to PDF, then rendered in the window), else the window falls
 // back to the slide text. PDFs are rendered page by page in the window.
 const { execFile } = require('node:child_process');
 const path = require('node:path');
@@ -39,6 +39,26 @@ if ($app.Presentations.Count -eq 0) { $app.Quit() }`;
   const pngs = (await fs.promises.readdir(outDir)).filter((f) => /\.png$/i.test(f));
   if (!pngs.length) return null;
   return pngs.sort((a, b) => Number(a.match(/\d+/)?.[0] ?? 0) - Number(b.match(/\d+/)?.[0] ?? 0)).map((f) => path.join(outDir, f));
+}
+
+/** Mac: Keynote opens PowerPoint files and exports them to PDF. */
+async function viaKeynote(file, outDir) {
+  if (process.platform !== 'darwin' || !fs.existsSync('/Applications/Keynote.app')) return null;
+  const out = path.join(outDir, 'keynote.pdf');
+  const q = (p) => JSON.stringify(p);
+  const script = [
+    'tell application "Keynote"',
+    `set d to open (POSIX file ${q(file)})`,
+    `export d to (POSIX file ${q(out)}) as PDF`,
+    'close d saving no',
+    'end tell',
+  ];
+  try {
+    await run('/usr/bin/osascript', script.flatMap((l) => ['-e', l]));
+    return await fs.promises.readFile(out);
+  } catch {
+    return null;
+  }
 }
 
 async function viaLibreOffice(file, outDir) {
@@ -84,6 +104,8 @@ function register(ipcMain, { dialog, getWin, mediaDir }) {
         }
         return { images: urls, via: 'PowerPoint' };
       }
+      const key = await viaKeynote(file, tmp);
+      if (key) return { pdf: new Uint8Array(key), via: 'Keynote' };
       const pdf = await viaLibreOffice(file, tmp);
       if (pdf) return { pdf: new Uint8Array(pdf), via: 'LibreOffice' };
       return { none: true };

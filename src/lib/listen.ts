@@ -46,7 +46,7 @@ export async function listenSupported(): Promise<'cloud' | 'browser' | null> {
 export async function startListening(o: ListenOptions): Promise<Listener> {
   if (window.spSpeech) return cloudListen(o);
   const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!Rec) throw new Error('Speech recognition is not available in this browser. Use Chrome or Edge, or the Windows app.');
+  if (!Rec) throw new Error('Speech recognition is not available in this browser. Use Chrome or Edge, or the desktop app.');
   let stopped = false;
   const rec = new Rec();
   rec.continuous = true;

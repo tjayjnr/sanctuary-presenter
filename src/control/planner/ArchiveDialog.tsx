@@ -32,7 +32,7 @@ async function runArchive(ids: string[] | null, quiet: boolean) {
   return n;
 }
 
-/** Archives past services in the background when automatic archiving is on (Windows app). */
+/** Archives past services in the background when automatic archiving is on (desktop app). */
 export function useAutoArchive() {
   useEffect(() => {
     if (!window.spArchive) return;
@@ -82,7 +82,7 @@ export function ArchiveDialog({ onClose }: { onClose: () => void }) {
     <Modal title="Service archive" wide onClose={onClose}>
       <p className="muted">After each service, keep a copy of the order of service, songs and lyrics, scriptures, sermon notes and who served, in a folder named by date. Handy for records, the next pastor's planning, and copyright reporting.</p>
       {!sp ? (
-        <p className="muted small">In the web version you can download any service as a zip below. The Windows app can save them automatically to Google Drive or any folder.</p>
+        <p className="muted small">In the web version you can download any service as a zip below. The desktop app can save them automatically to Google Drive or any folder.</p>
       ) : (
         <>
           <div className="seg" style={{ marginBottom: 12 }}>

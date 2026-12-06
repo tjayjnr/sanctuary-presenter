@@ -27,7 +27,7 @@ import { AlertPanel } from './AlertPanel';
 import { CaptionPanel } from './CaptionPanel';
 import { useCaptions } from '../lib/captions';
 import { logSongUse } from '../lib/usage';
-import { today } from '../lib/util';
+import { today, MOD } from '../lib/util';
 import { SermonPanel, sermonToPages } from './SermonPanel';
 import { OutputsDialog, toggleOutput, useOutputs } from './OutputsDialog';
 import { Icon } from '../components/Icon';
@@ -468,7 +468,7 @@ export function ControlApp() {
               <input type="checkbox" checked={lib.settings.clickGoesLive} onChange={(e) => update((d) => void (d.settings.clickGoesLive = e.target.checked))} />
               <span>Click live</span>
             </label>
-            <button className={`tool adv ${aiOpen ? 'active' : ''}`} onClick={() => setAiOpen((o) => !o)} title="AI assistant panel: ask it to build services, add songs and scripture, make slides, themes and fliers (Ctrl+K)">
+            <button className={`tool adv ${aiOpen ? 'active' : ''}`} onClick={() => setAiOpen((o) => !o)} title={`AI assistant panel: ask it to build services, add songs and scripture, make slides, themes and fliers (${MOD}K)`}>
               <Icon name="wand" size={19} />
               <span>Assistant</span>
             </button>
@@ -476,9 +476,9 @@ export function ControlApp() {
               <Icon name="palette" size={19} />
               <span>Look</span>
             </button>
-            <button className={`tool ${updates.status.state === 'ready' ? 'has-update' : ''}`} onClick={() => setAboutOpen(true)} title="About, updates and backup">
-              <Icon name={updates.status.state === 'ready' ? 'download' : 'sparkle'} size={19} />
-              <span>{updates.status.state === 'ready' ? 'Update' : 'About'}</span>
+            <button className={`tool ${updates.status.state === 'ready' || updates.status.state === 'manual' ? 'has-update' : ''}`} onClick={() => setAboutOpen(true)} title="About, updates and backup">
+              <Icon name={updates.status.state === 'ready' || updates.status.state === 'manual' ? 'download' : 'sparkle'} size={19} />
+              <span>{updates.status.state === 'ready' || updates.status.state === 'manual' ? 'Update' : 'About'}</span>
             </button>
           </div>
         </header>

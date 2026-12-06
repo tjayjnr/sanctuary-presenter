@@ -56,7 +56,7 @@ export function AppearanceDialog({ onClose }: { onClose: () => void }) {
           </button>
         ))}
       </div>
-      <p className="muted small">Tip: "System" switches between light and dark automatically when you change Windows' colour mode (Settings → Personalization → Colors).</p>
+      <p className="muted small">Tip: "System" switches between light and dark automatically with your computer's colour mode (Windows: Settings → Personalization → Colors; Mac: System Settings → Appearance).</p>
     </Modal>
   );
 }

@@ -1,6 +1,6 @@
 # Sanctuary Presenter
 
-Church presentation software for Windows (Mac later): song lyrics, offline Bibles with verse detection, themes and motion backgrounds, preview/live control, projector and stage-display outputs, countdown timers and media.
+Church presentation software for Windows and Mac (also runs in the browser): song lyrics, offline Bibles with verse detection, themes and motion backgrounds, preview/live control, projector and stage-display outputs, countdown timers and media.
 
 ## Run it on a Windows PC
 
@@ -21,7 +21,11 @@ https://tjayjnr.github.io/sanctuary-presenter/ runs the same app in Chrome or Ed
 
 ## Updates
 
-The desktop app checks for updates on start-up (✦ menu → Check for updates). To publish an update: bump `version` in package.json and push to `main`. The **Build Windows app** workflow publishes a GitHub Release for that version that installed apps download in the background and install on restart.
+The desktop app checks for updates on start-up (✦ menu → Check for updates). To publish an update: bump `version` in package.json and push to `main`. The **Build apps** workflow builds Windows and Mac and publishes a GitHub Release for that version. Windows copies download it in the background and install on restart. Mac copies show **Download version …** (macOS only installs updates in place for apps signed with an Apple developer certificate).
+
+### Mac
+
+Download the `.dmg` for your Mac from the [latest release](https://github.com/tjayjnr/sanctuary-presenter/releases/latest): `arm64` for Apple-chip Macs (M1 and later), `x64` for Intel Macs. Open it and drag the app into Applications. The app isn't signed by Apple yet, so the first time macOS refuses to open it: go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway** (or run `xattr -dr com.apple.quarantine "/Applications/Sanctuary Presenter.app"` in Terminal). Signing and notarising need an Apple Developer account ($99 a year); with one, add the certificate as `CSC_LINK`/`CSC_KEY_PASSWORD` and `APPLE_ID`/`APPLE_APP_SPECIFIC_PASSWORD`/`APPLE_TEAM_ID` secrets, pass them to the Mac build step in `.github/workflows/build-apps.yml`, and remove `identity: "-"` from the build settings.
 
 ## Using it
 

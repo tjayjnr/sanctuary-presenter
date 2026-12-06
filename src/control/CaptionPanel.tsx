@@ -71,7 +71,7 @@ export function CaptionPanel() {
   const start = async () => {
     setErr('');
     const sup = await listenSupported();
-    if (!sup) return setErr(window.spSpeech ? 'Captions use your OpenAI key for listening. Open Assistant and add an OpenAI key.' : 'Use Chrome or Edge for captions in the web version, or the Windows app.');
+    if (!sup) return setErr(window.spSpeech ? 'Captions use your OpenAI key for listening. Open Assistant and add an OpenAI key.' : 'Use Chrome or Edge for captions in the web version, or the desktop app.');
     try {
       listener.current = await startListening({ lang: p.spoken, onText: add, onInterim: setInterim, onError: setErr, onLevel: setLevel });
       lines.current = { original: [], translated: [] };

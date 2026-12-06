@@ -40,7 +40,7 @@ export function RemoteDialog({ onClose }: { onClose: () => void }) {
   return (
     <Modal title="Phone remote" onClose={onClose}>
       {!sp ? (
-        <p>The phone remote works in the Windows app, because it needs to run a small server on your church network. Install the app from the website to use it.</p>
+        <p>The phone remote works in the desktop app (Windows or Mac), because it needs to run a small server on your church network. Install the app from the website to use it.</p>
       ) : (
         <div className="remote-dialog">
           <p className="muted">Control slides from any phone or tablet on the same Wi‑Fi as this computer: next and back, jump to any song or scripture, black the screen, page the sermon notes and send messages to the stage display.</p>
@@ -56,7 +56,7 @@ export function RemoteDialog({ onClose }: { onClose: () => void }) {
                   {st.urls.length ? st.urls.map((u) => <code key={u} className="remote-url">{u}</code>) : <p className="muted">No network found. Connect this computer to Wi‑Fi or a network cable.</p>}
                 </div>
                 <div className="field"><span>PIN</span><div className="remote-pin">{st.pin}</div></div>
-                <p className="muted small">{st.clients ? `${st.clients} phone${st.clients === 1 ? '' : 's'} connected.` : 'No phones connected yet.'} A new PIN is made each time you switch the remote on. If Windows asks about the firewall, allow access on private networks.</p>
+                <p className="muted small">{st.clients ? `${st.clients} phone${st.clients === 1 ? '' : 's'} connected.` : 'No phones connected yet.'} A new PIN is made each time you switch the remote on. If Windows asks about the firewall, allow access on private networks. On a Mac, allow it when asked about devices on your local network.</p>
                 <button className="btn sm" onClick={() => navigator.clipboard.writeText(url).then(() => toast('Link copied'))}><Icon name="copy" size={14} /> Copy link with PIN</button>
               </div>
             </div>

@@ -471,8 +471,10 @@ export interface ScreenInfo {
 }
 
 export interface UpdateStatus {
-  state: 'idle' | 'checking' | 'none' | 'downloading' | 'ready' | 'error' | 'unavailable';
+  state: 'idle' | 'checking' | 'none' | 'downloading' | 'ready' | 'manual' | 'error' | 'unavailable';
   version?: string;
+  /** For 'manual' (Mac): where to download the new version. */
+  url?: string;
   percent?: number;
   message?: string;
 }

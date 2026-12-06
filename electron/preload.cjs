@@ -42,6 +42,7 @@ contextBridge.exposeInMainWorld('spAI', {
   keys: () => ipcRenderer.invoke('ai:keys'),
   setKey: (provider, key) => ipcRenderer.invoke('ai:setKey', { provider, key }),
   run: (req) => ipcRenderer.invoke('ai:run', req),
+  call: (req) => ipcRenderer.invoke('ai:call', req),
   image: (req) => ipcRenderer.invoke('ai:image', req),
   saveImage: (name, dataUrl) => ipcRenderer.invoke('ai:saveImage', { name, dataUrl }),
 });

@@ -18,7 +18,7 @@ import { parseReference } from '../lib/refparser';
 import { useAppearance } from '../lib/appearance';
 import { AppearanceDialog } from './AppearanceDialog';
 import { AboutDialog, useUpdates } from './AboutDialog';
-import { AssistantDialog } from '../ai/AssistantDialog';
+import { AgentPanel } from '../ai/agent/AgentPanel';
 
 export interface Deck {
   item: ServiceItem;
@@ -29,7 +29,7 @@ export interface Deck {
   inService: boolean;
 }
 
-interface Ctl {
+export interface Ctl {
   selected: { item: ServiceItem; inService: boolean } | null;
   select(item: ServiceItem, inService: boolean): void;
   preview: Deck | null;
@@ -289,7 +289,7 @@ export function ControlApp() {
                 <Icon name="download" /> Update ready
               </button>
             )}
-            <button className="btn" onClick={() => setAiOpen(true)} title="AI assistant: slides, lyrics, sermons, scripture, fliers and themes (Ctrl+K)">
+            <button className={`btn ${aiOpen ? 'on' : ''}`} onClick={() => setAiOpen((o) => !o)} title="AI assistant panel: ask it to build services, add songs and scripture, make slides, themes and fliers (Ctrl+K)">
               <Icon name="wand" /> Assistant
             </button>
             <button className="icon-btn" onClick={() => setAboutOpen(true)} title="About, updates and backup">
@@ -303,7 +303,7 @@ export function ControlApp() {
             </button>
           </div>
         </header>
-        <div className="main">
+        <div className={`main ${aiOpen ? 'with-agent' : ''}`}>
           <aside className="sidebar">
             <nav className="tabs">
               {tabs.map((t) => (
@@ -328,8 +328,8 @@ export function ControlApp() {
             <Monitors />
             <TimerPanel />
           </aside>
+          {aiOpen && <AgentPanel onClose={() => setAiOpen(false)} />}
         </div>
-        {aiOpen && <AssistantDialog onClose={() => setAiOpen(false)} />}
         {aboutOpen && <AboutDialog updates={updates} onClose={() => setAboutOpen(false)} />}
         {appearanceOpen && <AppearanceDialog onClose={() => setAppearanceOpen(false)} />}
         {outputsOpen && <OutputsDialog outputs={outputs} onClose={() => setOutputsOpen(false)} />}

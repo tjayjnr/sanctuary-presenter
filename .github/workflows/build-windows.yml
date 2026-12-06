@@ -1,12 +1,13 @@
 name: Build Windows app
 
-# Manual run: builds the installer as a downloadable artifact.
-# Push a version tag (e.g. v0.2.0): builds and publishes a GitHub Release,
-# which installed copies of the app pick up through "Check for updates".
+# Builds the Windows installer.
+# When package.json has a version that has no GitHub Release yet (on a push to main or a
+# manual run), it publishes that release. Installed apps pick it up via "Check for updates".
 on:
   workflow_dispatch:
   push:
-    tags: ['v*']
+    branches: [main]
+    paths: ['package.json']
 
 permissions:
   contents: write
@@ -20,14 +21,23 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - name: Is this version already released?
+        id: ver
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          v=$(node -p "require('./package.json').version")
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          if gh release view "v$v" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then echo "publish=false" >> "$GITHUB_OUTPUT"; else echo "publish=true" >> "$GITHUB_OUTPUT"; fi
       - run: npm ci
       - run: npm test
       - run: npm run build
       - name: Build installer
-        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+        if: steps.ver.outputs.publish != 'true'
         run: npx electron-builder --win nsis --x64 --publish never
-      - name: Build and publish release
-        if: ${{ startsWith(github.ref, 'refs/tags/v') }}
+      - name: Build and publish release v${{ steps.ver.outputs.version }}
+        if: steps.ver.outputs.publish == 'true'
         run: npx electron-builder --win nsis --x64 --publish always
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

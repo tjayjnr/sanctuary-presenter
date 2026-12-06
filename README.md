@@ -21,7 +21,7 @@ https://tjayjnr.github.io/sanctuary-presenter/ runs the same app in Chrome or Ed
 
 ## Updates
 
-The desktop app checks for updates on start-up (✦ menu → Check for updates). To publish an update: bump `version` in package.json, commit, then push a tag like `v0.2.1`. The **Build Windows app** workflow publishes a GitHub Release that installed apps download in the background and install on restart.
+The desktop app checks for updates on start-up (✦ menu → Check for updates). To publish an update: bump `version` in package.json and push to `main`. The **Build Windows app** workflow publishes a GitHub Release for that version that installed apps download in the background and install on restart.
 
 ## Using it
 

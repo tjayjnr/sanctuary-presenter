@@ -11,6 +11,7 @@ import { ThemesPanel } from './ThemesPanel';
 import { MusicPanel } from './MusicPanel';
 import { TriviaPanel } from './TriviaPanel';
 import { DesignsPanel } from './designer/DesignsPanel';
+import { KidsPanel, useSimpleMode } from './KidsPanel';
 import { PlanPanel } from './planner/PlanPanel';
 import { RemoteDialog } from './RemoteDialog';
 import { useRemoteBridge } from './remote';
@@ -88,7 +89,7 @@ export interface Ctl {
 const CtlContext = createContext<Ctl>(null!);
 export const useCtl = () => useContext(CtlContext);
 
-type Tab = 'service' | 'songs' | 'bible' | 'media' | 'music' | 'plan' | 'trivia' | 'design' | 'themes';
+type Tab = 'service' | 'songs' | 'bible' | 'media' | 'music' | 'plan' | 'trivia' | 'design' | 'kids' | 'themes';
 
 export function ControlApp() {
   const lib = useLib();
@@ -114,6 +115,7 @@ export function ControlApp() {
   const updates = useUpdates();
   const { sizes, set: setSize } = usePanelSizes();
   usePlanReminders();
+  const [simple, setSimple] = useSimpleMode();
   useAutoArchive();
   const outputs = useOutputs();
   useAppearance(lib.settings.uiTheme, lib.settings.uiAccent);
@@ -376,7 +378,7 @@ export function ControlApp() {
 
   useRemoteBridge(ctl, lib);
   const svc = lib.services.find((s) => s.id === lib.currentServiceId);
-  const tabs: { id: Tab; label: string; icon: string; key: string }[] = [
+  const tabs = [
     { id: 'service', label: 'Show', icon: 'list', key: 'F1' },
     { id: 'songs', label: 'Songs', icon: 'music', key: 'F2' },
     { id: 'bible', label: 'Bible', icon: 'book', key: 'F3' },
@@ -385,8 +387,9 @@ export function ControlApp() {
     { id: 'music', label: 'Music', icon: 'headphones', key: '' },
     { id: 'trivia', label: 'Trivia', icon: 'help', key: '' },
     { id: 'design', label: 'Design', icon: 'wand', key: '' },
+    { id: 'kids', label: 'Kids', icon: 'sparkle', key: '' },
     { id: 'themes', label: 'Themes', icon: 'palette', key: '' },
-  ];
+  ].filter((t) => !simple || ['service', 'songs', 'bible', 'media', 'kids'].includes(t.id)) as { id: Tab; label: string; icon: string; key: string }[];
 
   return (
     <CtlContext.Provider value={ctl}>
@@ -432,21 +435,21 @@ export function ControlApp() {
               <span>Screens</span>
             </button>
             <button
-              className="tool"
+              className="tool adv"
               onClick={() => (window.sp?.openBand ? void window.sp.openBand() : window.open(`${location.pathname}#/band`, 'band', 'width=1000,height=720'))}
               title="Worship band toolkit: click, pads and loops in their own window (silent until you switch it on)"
             >
               <Icon name="music" size={19} />
               <span>Band</span>
             </button>
-            <button className="tool" onClick={() => setRemoteOpen(true)} title="Control slides from a phone on the church Wi-Fi">
+            <button className="tool adv" onClick={() => setRemoteOpen(true)} title="Control slides from a phone on the church Wi-Fi">
               <Icon name="phone" size={19} />
               <span>Remote</span>
             </button>
           </div>
           <div className="tool-group">
             <button
-              className={`tool ${logoOn && branding ? 'active' : ''}`}
+              className={`tool adv ${logoOn && branding ? 'active' : ''}`}
               onClick={() => (branding ? setLogoOn(!logoOn) : setBrandingOpen(true))}
               onContextMenu={(e) => (e.preventDefault(), setBrandingOpen(true))}
               title={branding ? `Church logo on screen: ${logoOn ? 'on' : 'off'} (right-click for logo settings)` : 'Set up your church logo'}
@@ -454,15 +457,15 @@ export function ControlApp() {
               <Icon name="badge" size={19} />
               <span>Logo</span>
             </button>
-            <label className="tool toggle-tool" title="When on, clicking a slide sends it straight to the screen">
+            <label className="tool adv toggle-tool" title="When on, clicking a slide sends it straight to the screen">
               <input type="checkbox" checked={lib.settings.clickGoesLive} onChange={(e) => update((d) => void (d.settings.clickGoesLive = e.target.checked))} />
               <span>Click live</span>
             </label>
-            <button className={`tool ${aiOpen ? 'active' : ''}`} onClick={() => setAiOpen((o) => !o)} title="AI assistant panel: ask it to build services, add songs and scripture, make slides, themes and fliers (Ctrl+K)">
+            <button className={`tool adv ${aiOpen ? 'active' : ''}`} onClick={() => setAiOpen((o) => !o)} title="AI assistant panel: ask it to build services, add songs and scripture, make slides, themes and fliers (Ctrl+K)">
               <Icon name="wand" size={19} />
               <span>Assistant</span>
             </button>
-            <button className="tool" onClick={() => setAppearanceOpen(true)} title="Appearance: dark, light, system and more">
+            <button className="tool adv" onClick={() => setAppearanceOpen(true)} title="Appearance: dark, light, system and more">
               <Icon name="palette" size={19} />
               <span>Look</span>
             </button>
@@ -483,6 +486,7 @@ export function ControlApp() {
               {tab === 'music' && <MusicPanel />}
               {tab === 'trivia' && <TriviaPanel />}
               {tab === 'design' && <DesignsPanel />}
+              {tab === 'kids' && <KidsPanel simple={simple} setSimple={setSimple} />}
               {tab === 'plan' && <PlanPanel />}
               {tab === 'themes' && <ThemesPanel />}
             </div>

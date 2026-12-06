@@ -898,3 +898,15 @@ html:has(body.overlay-body), body.overlay-body, body.overlay-body #root { backgr
 .band .seg button { white-space: nowrap; }
 .ok-pill { background: rgba(47,191,113,.18) !important; color: #3fcf7f !important; }
 .setup-steps { padding-left: 18px; line-height: 1.6; }
+
+/* ---------- Kids church and simple mode ---------- */
+.kids-simple { align-items: flex-start; padding: 10px; border: 1px solid var(--line2); border-radius: 10px; background: var(--bg3); }
+.kids-themes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+.kids-theme { padding: 4px; border: 2px solid transparent; border-radius: 8px; background: var(--bg3); color: var(--text); font-size: 11px; cursor: pointer; display: flex; flex-direction: column; gap: 3px; }
+.kids-theme.active { border-color: var(--accent); }
+.kids-preview { border-radius: 8px; overflow: hidden; margin: 6px 0; }
+body.simple-mode .bin, body.simple-mode .rightcol > :not(.monitors), body.simple-mode .splitter.y { display: none !important; }
+body.simple-mode .toolbar .tool.adv { display: none; }
+body.simple-mode .tool { min-width: 74px; font-size: 13px; }
+body.simple-mode .btn { font-size: 15px; padding: 9px 14px; }
+body.simple-mode .btn.sm { font-size: 14px; }

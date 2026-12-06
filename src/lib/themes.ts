@@ -89,6 +89,12 @@ export const BUILTIN_THEMES: Theme[] = [
   t('th_deep_sea', 'Deep Sea (motion)', { type: 'motion', motion: 'aurora', colors: ['#010b14', '#00796b', '#26c6da'] }, { category: 'any' }),
   t('th_christmas', 'Christmas (motion)', { type: 'motion', motion: 'snow', colors: ['#3a0710', '#7d1022', '#ffe9a8'] }, { category: 'any', font: { family: 'Playfair Display', weight: 700 } as Theme['font'], ref: { color: '#ffe08a' } as Theme['ref'] }),
   t('th_easter', 'Easter Morning (motion)', { type: 'motion', motion: 'rays', colors: ['#3b2a4f', '#ffd38a', '#fff8e6'] }, { category: 'any', font: { family: 'Lora', weight: 700 } as Theme['font'] }),
+  // Kids church
+  t('th_kids_sunny', 'Kids: Sunny Day (motion)', { type: 'motion', motion: 'clouds', colors: ['#2aa7ff', '#7fd3ff', '#fff6b0'] }, { category: 'any', font: { family: 'Bebas Neue', weight: 400, size: 110, color: '#ffffff', uppercase: true, letterSpacing: 2 } as Theme['font'], box: { enabled: true, color: '#ff6b3d', opacity: 0.85, radius: 40 } }),
+  t('th_kids_space', 'Kids: Space Adventure (motion)', { type: 'motion', motion: 'stars', colors: ['#0b0630', '#3b1d8f', '#ff4fd8'] }, { category: 'any', font: { family: 'Montserrat', weight: 800, size: 92, color: '#fff36b' } as Theme['font'] }),
+  t('th_kids_jungle', 'Kids: Jungle (motion)', { type: 'motion', motion: 'leaks', colors: ['#0d3b1e', '#2fa84f', '#ffe14d'] }, { category: 'any', font: { family: 'Bebas Neue', weight: 400, size: 112, color: '#ffffff', letterSpacing: 2 } as Theme['font'], box: { enabled: true, color: '#0d3b1e', opacity: 0.55, radius: 36 } }),
+  t('th_kids_ocean', 'Kids: Under the Sea (motion)', { type: 'motion', motion: 'waves', colors: ['#003a66', '#00a3c4', '#7ef0ff'] }, { category: 'any', font: { family: 'Montserrat', weight: 800, size: 90, color: '#ffffff' } as Theme['font'] }),
+  t('th_kids_party', 'Kids: Party (motion)', { type: 'motion', motion: 'bokeh', colors: ['#ff2e7e', '#ffb800', '#00d1ff'] }, { category: 'any', font: { family: 'Bebas Neue', weight: 400, size: 118, color: '#ffffff', letterSpacing: 3 } as Theme['font'], box: { enabled: true, color: '#1b0b3a', opacity: 0.6, radius: 40 } }),
   // Still backgrounds added in 0.3
   t('th_scripture_slate', 'Scripture Slate', { type: 'gradient', colors: ['#111418', '#1e252e', '#0b0d10'], angle: 170 }, {
     category: 'scripture',

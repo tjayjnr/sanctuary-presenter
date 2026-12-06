@@ -21,10 +21,11 @@ Working name: **Sanctuary Presenter** (placeholder, easy to rename).
 
 | Phase | What you get |
 |---|---|
-| **1. Core (building now)** | Song library and lyrics editor, offline Bibles with reference search and spoken-reference detection from typed or pasted text, themes and backgrounds, service order, preview vs live, audience output on any screen, stage display (current, next, clock, timer), countdown timer, images and videos, keyboard control |
-| 2. Live input | Microphone verse detection (Whisper), camera feeds as live sources, PowerPoint/PDF/Keynote import, audio playback |
-| 3. Design studio | Slide and flier designer with professional templates, text effects, shapes, image tools, export to PNG/PDF for social media |
-| 4. Planning, AI and music | Weekly service planner with calendar and reminders, team roles, AI assistant (generate slides, fliers, lyrics formatting, sermon notes), CCLI SongSelect import, Spotify playback control, then Apple Music |
-| 5. Polish and release | Windows installer and Mac app (signed), auto-update, backups and cloud sync |
+| **1. Core (done, v0.1)** | Song library and lyrics editor, offline Bibles with reference search and spoken-reference detection from typed or pasted text, themes and motion backgrounds, service order, preview vs live, audience output on any screen, stage display (current, next, clock, timer, messages, item notes), countdown timer, images, videos and music files, keyboard control, livestream lower-third output |
+| 2. Live input | Microphone verse detection (Whisper), camera feeds as live sources, PowerPoint/PDF import, **announcement loop** (rotating fliers + countdown before service), **emergency / nursery messages** on screen, **sermon notes on the stage display** (preacher's outline) |
+| 3. Design studio | Slide and flier designer with professional templates, text effects, shapes, image tools, export to PNG/PDF for social media, **kids church mode** (playful themes, simple song view) |
+| 4. Planning, AI and music | Weekly service planner with calendar and reminders, **team planning** (worship leaders, tech crew, song keys per service), AI assistant (generate slides, fliers, lyrics formatting, sermon notes), CCLI SongSelect import, **CCLI song usage reports**, Spotify playback control, then Apple Music |
+| 5. Connected church | **Phone remote control** over church Wi-Fi, **live captions and translation** of the sermon, **livestream overlays sent to OBS / YouTube / Facebook Live** (NDI or browser source), **lighting control** (DMX/Art-Net scenes that follow slides), **cloud backup and sync** to a standby PC |
+| 6. Polish and release | Signed Windows installer and Mac app, auto-update |
 
 Guesses I made (please correct): one main operator laptop; one projector plus optionally one stage monitor; English first.

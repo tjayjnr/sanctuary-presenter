@@ -27,11 +27,23 @@
       "output": "release"
     },
     "win": {
-      "target": "nsis"
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
     },
     "mac": {
       "target": "dmg",
       "category": "public.app-category.productivity"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Sanctuary-Presenter-Setup-${version}.exe"
     }
   },
   "devDependencies": {
@@ -54,5 +66,6 @@
     "vite": "^8.4.1",
     "vitest": "^5.1.2",
     "wait-on": "^9.5.1"
-  }
+  },
+  "author": "Sanctuary Presenter"
 }

@@ -406,6 +406,8 @@ export interface LiveState {
   sermon: { title: string; pages: string[]; page: number } | null;
   /** Live captions of what is being said, optionally translated. */
   captions?: Captions | null;
+  /** The song on screen (for the band toolkit). */
+  song?: { title: string; key: string } | null;
 }
 
 export interface ScreenAlert {
@@ -442,6 +444,7 @@ declare global {
       importMedia(): Promise<{ name: string; kind: MediaItem['kind']; url: string }[]>;
       openTextFiles(opts?: { title?: string; filters?: { name: string; extensions: string[] }[] }): Promise<{ name: string; text: string }[]>;
       saveTextFile(defaultName: string, text: string): Promise<boolean>;
+      openBand?(): Promise<void>;
       listScreens(): Promise<ScreenInfo[]>;
       openOutput(cfg: { id: string; kind: string; displayId: string; name: string }): Promise<{ fullscreen: boolean }>;
       closeOutput(id: string): Promise<void>;

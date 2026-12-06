@@ -853,3 +853,46 @@ html:has(body.overlay-body), body.overlay-body, body.overlay-body #root { backgr
 .modal-foot .grow { flex: 1; }
 .modal .seg button { white-space: nowrap; text-transform: none; }
 .modal-foot a.btn { text-decoration: none; color: var(--text); }
+
+/* ---------- Band toolkit window ---------- */
+.band { min-height: 100vh; background: var(--bg); color: var(--text); font-family: Inter, 'Segoe UI', sans-serif; }
+.band-top { display: flex; align-items: center; gap: 14px; padding: 14px 20px; border-bottom: 1px solid var(--line); background: var(--bg2); }
+.band-top h1 { margin: 0; font-size: 18px; }
+.band-top p { margin: 2px 0 0; }
+.band-top .grow { flex: 1; }
+.band-master { display: flex; align-items: center; gap: 10px; font: 700 16px Inter, sans-serif; padding: 12px 22px; border-radius: 12px; border: 2px solid var(--line2); background: var(--bg3); color: var(--muted); cursor: pointer; }
+.band-master.on { border-color: #2fbf71; color: #fff; background: rgba(47,191,113,.18); }
+.band-led { width: 12px; height: 12px; border-radius: 50%; background: #555; }
+.band-master.on .band-led { background: #2fbf71; box-shadow: 0 0 10px #2fbf71; }
+.band-note { margin: 12px 20px 0; padding: 10px 14px; border-radius: 8px; background: var(--bg3); color: var(--muted); font-size: 13px; }
+.band-note.err { color: #f06a6a; }
+.band-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; padding: 16px 20px 24px; }
+.band-card { background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.band-card.tempo { grid-row: span 2; }
+.band-head { display: flex; align-items: center; justify-content: space-between; }
+.band-head h2 { margin: 0; font-size: 15px; }
+.band-bpm { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 6px 0; }
+.band-bpm > div { display: flex; flex-direction: column; align-items: center; }
+.band-bpm input { width: 150px; text-align: center; font: 800 64px Inter, sans-serif; background: transparent; border: 0; color: var(--text); font-variant-numeric: tabular-nums; -moz-appearance: textfield; }
+.band-bpm input::-webkit-inner-spin-button { display: none; }
+.band-bpm span { font-size: 12px; color: var(--muted); letter-spacing: .1em; }
+.band-round { width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--line2); background: var(--bg3); color: var(--text); font-size: 22px; cursor: pointer; }
+.band-beats { display: flex; justify-content: center; gap: 10px; }
+.band-beats span { width: 18px; height: 18px; border-radius: 50%; background: var(--bg4); transition: background .05s; }
+.band-beats span.hit { background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+.band-beats span.one.hit { background: #f0b341; box-shadow: 0 0 12px #f0b341; }
+.band-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.band-row select { flex: 1; min-width: 0; }
+.band-tap { flex: 1; height: 64px; border-radius: 12px; border: 1px solid var(--line2); background: var(--bg3); color: var(--text); font: 800 20px Inter, sans-serif; letter-spacing: .2em; cursor: pointer; }
+.band-tap:active { background: var(--accent); }
+.band-toggle { width: 46px; height: 26px; border-radius: 13px; border: 0; background: var(--bg4); position: relative; cursor: pointer; padding: 0; }
+.band-toggle span { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .15s; }
+.band-toggle.on { background: #2fbf71; }
+.band-toggle.on span { left: 23px; }
+.band-keys { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+.band-keys button, .band-styles button { padding: 8px 0; border-radius: 8px; border: 1px solid var(--line2); background: var(--bg3); color: var(--text); font: 600 13px Inter, sans-serif; cursor: pointer; }
+.band-keys button.active, .band-styles button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.band-styles { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.band-slider { display: grid; grid-template-columns: 100px 1fr 34px; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.band-slider .num { text-align: right; font-variant-numeric: tabular-nums; }
+.band .seg button { white-space: nowrap; }

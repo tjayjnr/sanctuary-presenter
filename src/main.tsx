@@ -21,6 +21,7 @@ import './styles.css';
 import { initStore } from './lib/store';
 import { ControlApp } from './control/ControlApp';
 import { OutputApp, StageApp } from './output/OutputApp';
+import { BandApp } from './band/BandApp';
 
 function Root() {
   const route = location.hash.replace(/^#\/?/, '').split('?')[0] || 'control';
@@ -30,6 +31,7 @@ function Root() {
   }, [route]);
   if (route === 'output') return <OutputApp />;
   if (route === 'stage') return <StageApp />;
+  if (route === 'band') return <BandApp />;
   if (!ready) return <div className="loading">Loading…</div>;
   return <ControlApp />;
 }

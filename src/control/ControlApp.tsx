@@ -262,8 +262,12 @@ export function ControlApp() {
       alert,
       sermon: notesOn && sermonPages.length ? { title: svcSermon?.title ?? '', pages: sermonPages, page: Math.min(notesPage, sermonPages.length - 1) } : null,
       captions,
+      song: live?.item.type === 'song' ? (() => {
+        const so = lib.songs.find((x) => x.id === (live.item as { songId: string }).songId);
+        return so ? { title: so.title, key: so.key } : null;
+      })() : null,
     };
-  }, [live, flags, timer, stageMessage, video, lib.settings.outputs, branding, logoOn, alert, notesOn, notesPage, sermonPages, svcSermon, captions]);
+  }, [lib.songs, live, flags, timer, stageMessage, video, lib.settings.outputs, branding, logoOn, alert, notesOn, notesPage, sermonPages, svcSermon, captions]);
 
   // Copyright reporting: note each song that reaches the screen (once per song per day).
   const liveSongId = live?.item.type === 'song' ? live.item.songId : '';
@@ -424,6 +428,14 @@ export function ControlApp() {
             <button className="tool" onClick={() => setOutputsOpen(true)} title="Screens and outputs">
               <Icon name="monitor" size={19} />
               <span>Screens</span>
+            </button>
+            <button
+              className="tool"
+              onClick={() => (window.sp?.openBand ? void window.sp.openBand() : window.open(`${location.pathname}#/band`, 'band', 'width=1000,height=720'))}
+              title="Worship band toolkit: click, pads and loops in their own window (silent until you switch it on)"
+            >
+              <Icon name="music" size={19} />
+              <span>Band</span>
             </button>
             <button className="tool" onClick={() => setRemoteOpen(true)} title="Control slides from a phone on the church Wi-Fi">
               <Icon name="phone" size={19} />

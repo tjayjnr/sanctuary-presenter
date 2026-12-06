@@ -22,6 +22,7 @@ contextBridge.exposeInMainWorld('sp', {
   loadBible: (id) => ipcRenderer.invoke('bible:load', id),
   deleteBible: (id) => ipcRenderer.invoke('bible:delete', id),
   appVersion: () => ipcRenderer.invoke('app:version'),
+  openBand: () => ipcRenderer.invoke('band:open'),
   updateStatus: () => ipcRenderer.invoke('update:status'),
   checkForUpdates: () => ipcRenderer.invoke('update:check'),
   installUpdate: () => ipcRenderer.invoke('update:install'),

@@ -9,7 +9,7 @@ function hashParams() {
   return new URLSearchParams(location.hash.split('?')[1] ?? '');
 }
 
-function useLiveState() {
+export function useLiveState() {
   const [state, setState] = useState<LiveState>(emptyLive);
   useEffect(() => {
     // Opened by OBS or another program through the app's local server: follow the live feed over HTTP.

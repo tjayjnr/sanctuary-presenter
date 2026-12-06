@@ -255,6 +255,27 @@ require('./spotify.cjs').register(ipcMain, app);
 require('./stt.cjs').register(ipcMain, app);
 require('./remote.cjs').register(ipcMain, { getWin: () => controlWin, app, dist: DIST, media: mediaDir });
 require('./present.cjs').register(ipcMain, { dialog, getWin: () => controlWin, mediaDir });
+// Worship band toolkit: its own window, opened on purpose. It never makes sound until its master switch is on.
+let bandWin = null;
+ipcMain.handle('band:open', () => {
+  if (bandWin && !bandWin.isDestroyed()) {
+    bandWin.show();
+    bandWin.focus();
+    return;
+  }
+  bandWin = new BrowserWindow({
+    width: 1000,
+    height: 720,
+    minWidth: 720,
+    minHeight: 560,
+    backgroundColor: '#101114',
+    title: 'Band toolkit',
+    autoHideMenuBar: true,
+    webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, backgroundThrottling: false },
+  });
+  bandWin.loadURL(pageUrl('/band'));
+  bandWin.on('closed', () => (bandWin = null));
+});
 ipcMain.handle('output:open', (_e, cfg) => openOutput(cfg));
 ipcMain.handle('output:close', (_e, id) => closeOutput(id));
 ipcMain.handle('output:list', () => [...outputs.keys()]);

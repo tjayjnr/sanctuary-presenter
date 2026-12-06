@@ -1,4 +1,4 @@
-import type { Library, Song } from '../types';
+import type { Branding, GivingInfo, Library, Song } from '../types';
 import { nextSunday, uid } from './util';
 
 // Public-domain hymns so the library is not empty on first run.
@@ -144,6 +144,27 @@ Filled with His goodness, lost in His love.`, 'V1 C V2 C V3 C'),
       showSongFooter: true,
       uiTheme: 'system',
       uiAccent: '',
+      bookOrder: 'canonical',
+      redLetter: false,
+      branding: defaultBranding(),
+      giving: defaultGiving(),
     },
+  };
+}
+
+export function defaultBranding(): Branding {
+  return { logoMediaId: '', churchName: '', style: 'logo', position: 'right', size: 110, opacity: 0.9, onSongs: false, onScripture: false, onSlides: true, onGiving: true };
+}
+
+export function defaultGiving(): GivingInfo {
+  return {
+    title: 'Ways to Give',
+    subtitle: 'Thank you for your generosity',
+    methods: [
+      { id: 'g_bank', label: 'Bank transfer', detail: 'Bank name\nAccount name\nAccount number\nRouting number', qr: '' },
+      { id: 'g_zelle', label: 'Zelle', detail: 'giving@yourchurch.org', qr: '' },
+      { id: 'g_online', label: 'Give online', detail: 'yourchurch.org/give', qr: 'https://yourchurch.org/give' },
+    ],
+    footer: 'Every gift helps us serve our church and community.',
   };
 }

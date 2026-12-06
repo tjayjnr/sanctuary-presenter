@@ -2,7 +2,7 @@
 
 export type Align = 'left' | 'center' | 'right';
 export type VAlign = 'top' | 'middle' | 'bottom';
-export type MotionKind = 'aurora' | 'waves' | 'bokeh' | 'stars' | 'rays';
+export type MotionKind = 'aurora' | 'waves' | 'bokeh' | 'stars' | 'rays' | 'embers' | 'flow' | 'clouds' | 'ribbons' | 'snow' | 'grid' | 'leaks' | 'cross';
 
 export interface ThemeBackground {
   type: 'color' | 'gradient' | 'image' | 'video' | 'motion';
@@ -32,6 +32,7 @@ export interface Theme {
     letterSpacing: number;
     uppercase: boolean;
     italic: boolean;
+    underline?: boolean;
   };
   align: Align;
   valign: VAlign;
@@ -45,7 +46,7 @@ export interface Theme {
 
 export interface Slide {
   id: string;
-  kind: 'text' | 'scripture' | 'media' | 'countdown' | 'blank';
+  kind: 'text' | 'scripture' | 'media' | 'countdown' | 'blank' | 'giving';
   text?: string;
   label?: string;
   reference?: string;
@@ -54,6 +55,43 @@ export interface Slide {
   themeId?: string;
   /** Text shown on the stage display only (e.g. chord notes / cues). */
   notes?: string;
+  /** Character ranges of the words of Jesus in text (shown in red when switched on). */
+  red?: [number, number][];
+  /** Show the church logo on this slide (worked out from branding settings and the item). */
+  logo?: boolean;
+  /** Giving slides: a copy of the giving details at the time the slide was built. */
+  giving?: GivingInfo;
+}
+
+export interface GivingMethod {
+  id: string;
+  label: string; // e.g. "Zelle", "Bank transfer"
+  detail: string; // e.g. account details, one per line
+  /** Optional text or link to turn into a QR code. */
+  qr?: string;
+}
+
+export interface GivingInfo {
+  title: string;
+  subtitle: string;
+  methods: GivingMethod[];
+  footer: string;
+}
+
+export interface Branding {
+  /** Media library id of the logo picture. */
+  logoMediaId: string;
+  /** Resolved picture address (filled in when broadcasting to outputs). */
+  logoUrl?: string;
+  churchName: string;
+  style: 'logo' | 'bar';
+  position: 'left' | 'center' | 'right';
+  size: number; // logo height in px on the 1920x1080 canvas
+  opacity: number;
+  onSongs: boolean;
+  onScripture: boolean;
+  onSlides: boolean;
+  onGiving: boolean;
 }
 
 export interface Song {
@@ -84,13 +122,28 @@ export interface MediaItem {
   url: string;
 }
 
+/** Text changes made for one item on top of its theme (from the editor or while presenting). */
+export interface TextStyle {
+  family?: string;
+  /** Size as a share of the theme's size, e.g. 1.2 = 20% bigger. */
+  scale?: number;
+  bold?: boolean;
+  italic?: boolean;
+  underline?: boolean;
+  uppercase?: boolean;
+  color?: string;
+  align?: Align;
+}
+
+/** logo: undefined follows the branding settings, true/false overrides them for this item. */
 export type ServiceItem =
-  | { id: string; type: 'song'; songId: string; themeId?: string; notes?: string }
-  | { id: string; type: 'scripture'; version: string; ref: BibleRef; themeId?: string; notes?: string }
-  | { id: string; type: 'media'; mediaId: string; notes?: string }
-  | { id: string; type: 'countdown'; seconds: number; label: string; themeId?: string; notes?: string }
-  | { id: string; type: 'slides'; title: string; body: string; themeId?: string; notes?: string }
-  | { id: string; type: 'header'; title: string; notes?: string };
+  | { id: string; type: 'song'; songId: string; themeId?: string; style?: TextStyle; notes?: string; logo?: boolean }
+  | { id: string; type: 'scripture'; version: string; ref: BibleRef; themeId?: string; style?: TextStyle; notes?: string; logo?: boolean }
+  | { id: string; type: 'media'; mediaId: string; notes?: string; logo?: boolean }
+  | { id: string; type: 'countdown'; seconds: number; label: string; themeId?: string; style?: TextStyle; notes?: string; logo?: boolean }
+  | { id: string; type: 'slides'; title: string; body: string; themeId?: string; style?: TextStyle; notes?: string; logo?: boolean }
+  | { id: string; type: 'giving'; themeId?: string; style?: TextStyle; notes?: string; logo?: boolean }
+  | { id: string; type: 'header'; title: string; notes?: string; logo?: boolean };
 
 export interface Service {
   id: string;
@@ -134,6 +187,12 @@ export interface Settings {
   uiTheme: string;
   /** Optional accent colour override for the operator window ('' = theme default). */
   uiAccent: string;
+  /** Bible book list order in the Bible tab. */
+  bookOrder: 'canonical' | 'alpha';
+  /** Show the words of Jesus in red by default. */
+  redLetter: boolean;
+  branding: Branding;
+  giving: GivingInfo;
 }
 
 export interface Library {
@@ -169,6 +228,10 @@ export interface LiveState {
   stageMessage: string;
   video: { playing: boolean; seq: number };
   outputs: OutputConfig[];
+  /** Church logo settings with the picture address resolved; null when the logo is switched off. */
+  branding: Branding | null;
+  /** Show the words of Jesus in red on the live slide. */
+  redLetter: boolean;
 }
 
 export interface ScreenInfo {

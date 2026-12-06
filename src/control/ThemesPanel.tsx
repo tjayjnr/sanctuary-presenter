@@ -171,6 +171,14 @@ function ThemeEditor({ theme, onClose }: { theme: Theme; onClose: () => void }) 
                 <option value="bokeh">Candlelight bokeh</option>
                 <option value="stars">Starry sky</option>
                 <option value="rays">Heaven rays</option>
+                <option value="embers">Rising embers</option>
+                <option value="flow">Colour flow</option>
+                <option value="clouds">Soft clouds</option>
+                <option value="ribbons">Silk ribbons</option>
+                <option value="snow">Gentle snow</option>
+                <option value="grid">Neon grid</option>
+                <option value="leaks">Light leaks</option>
+                <option value="cross">Glowing cross</option>
               </select>
             </label>
           )}

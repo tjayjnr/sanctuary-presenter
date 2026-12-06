@@ -6,7 +6,12 @@ import { Modal } from '../components/Modal';
 import { useCtl } from './ControlApp';
 import { itemTitle } from './itemSlides';
 import { nextSunday, uid } from '../lib/util';
-import { allThemes } from '../lib/themes';
+import { allThemes, resolveTheme } from '../lib/themes';
+import { TEMPLATES } from '../lib/templates';
+import { SlideView } from '../components/SlideView';
+import { GivingFields } from './GivingFields';
+import { TextStyleBar } from './TextStyleBar';
+import { useBranding } from './BrandingDialog';
 
 const ICON: Record<ServiceItem['type'], string> = {
   song: 'music',
@@ -14,6 +19,7 @@ const ICON: Record<ServiceItem['type'], string> = {
   media: 'image',
   countdown: 'clock',
   slides: 'layers',
+  giving: 'gift',
   header: 'text',
 };
 
@@ -24,6 +30,7 @@ export function ServicePanel() {
   const [dragId, setDragId] = useState<string | null>(null);
   const [editing, setEditing] = useState<ServiceItem | null>(null);
   const [svcEdit, setSvcEdit] = useState(false);
+  const [templatesOpen, setTemplatesOpen] = useState(false);
 
   const mutate = (fn: (items: ServiceItem[]) => void) =>
     update((d) => {
@@ -126,7 +133,22 @@ export function ServicePanel() {
         <button className="btn sm" onClick={() => setEditing({ id: uid('it_'), type: 'countdown', seconds: 300, label: 'Service begins in' })}>
           <Icon name="clock" /> Countdown
         </button>
+        <button className="btn sm" onClick={() => setEditing({ id: uid('it_'), type: 'giving' })}>
+          <Icon name="gift" /> Giving
+        </button>
+        <button className="btn sm" onClick={() => setTemplatesOpen(true)}>
+          <Icon name="template" /> Templates
+        </button>
       </div>
+      {templatesOpen && (
+        <TemplatePicker
+          onClose={() => setTemplatesOpen(false)}
+          onPick={(item) => {
+            setTemplatesOpen(false);
+            setEditing(item);
+          }}
+        />
+      )}
 
       {editing && (
         <ItemEditor
@@ -221,6 +243,7 @@ function ItemEditor({ item, isNew, onClose, onSave }: { item: ServiceItem; isNew
   return (
     <Modal
       title={isNew ? 'Add to service' : 'Edit item'}
+      wide={it.type === 'giving'}
       onClose={onClose}
       footer={
         <>
@@ -247,7 +270,7 @@ function ItemEditor({ item, isNew, onClose, onSave }: { item: ServiceItem; isNew
             <input value={it.title} onChange={(e) => set({ title: e.target.value })} autoFocus />
           </label>
           <label className="field">
-            <span>Slides (put a line with --- between slides)</span>
+            <span>Slides (put a line with --- between slides; **bold**, *italic*, __underline__)</span>
             <textarea rows={12} value={it.body} onChange={(e) => set({ body: e.target.value })} />
           </label>
         </>
@@ -264,7 +287,14 @@ function ItemEditor({ item, isNew, onClose, onSave }: { item: ServiceItem; isNew
           </label>
         </>
       )}
-      {(it.type === 'song' || it.type === 'scripture' || it.type === 'slides' || it.type === 'countdown') && (
+      {it.type === 'giving' && <GivingFields />}
+      {(it.type === 'song' || it.type === 'scripture' || it.type === 'slides' || it.type === 'countdown' || it.type === 'giving') && (
+        <div className="field">
+          <span>Text style for this item</span>
+          <TextStyleBar value={it.style} onChange={(st) => set({ style: st } as Partial<ServiceItem>)} />
+        </div>
+      )}
+      {(it.type === 'song' || it.type === 'scripture' || it.type === 'slides' || it.type === 'countdown' || it.type === 'giving') && (
         <label className="field">
           <span>Theme for this item</span>
           <select value={it.themeId ?? ''} onChange={(e) => set({ themeId: e.target.value || undefined } as Partial<ServiceItem>)}>
@@ -277,12 +307,55 @@ function ItemEditor({ item, isNew, onClose, onSave }: { item: ServiceItem; isNew
           </select>
         </label>
       )}
+      {it.type !== 'header' && it.type !== 'media' && it.type !== 'countdown' && (
+        <label className="field">
+          <span>Church logo on these slides</span>
+          <select value={it.logo === undefined ? '' : it.logo ? 'on' : 'off'} onChange={(e) => set({ logo: e.target.value === '' ? undefined : e.target.value === 'on' } as Partial<ServiceItem>)}>
+            <option value="">Use the logo settings</option>
+            <option value="on">Show the logo</option>
+            <option value="off">Hide the logo</option>
+          </select>
+        </label>
+      )}
       {it.type !== 'header' && (
         <label className="field">
           <span>Notes for the team (shown on stage display)</span>
           <input value={it.notes ?? ''} onChange={(e) => set({ notes: e.target.value })} />
         </label>
       )}
+    </Modal>
+  );
+}
+
+function TemplatePicker({ onClose, onPick }: { onClose: () => void; onPick: (item: ServiceItem) => void }) {
+  const lib = useLib();
+  const branding = useBranding();
+  const groups = [...new Set(TEMPLATES.map((t) => t.group))];
+  return (
+    <Modal title="Slide templates" wide onClose={onClose}>
+      <p className="muted" style={{ marginTop: 0 }}>
+        Pick a starting point. You can change the words and theme before adding it.
+      </p>
+      {groups.map((g) => (
+        <div key={g}>
+          <h3>{g}</h3>
+          <div className="template-grid">
+            {TEMPLATES.filter((t) => t.group === g).map((t) => {
+              const first = t.body.split(/^\s*---\s*$/m)[0].trim();
+              return (
+                <button
+                  key={t.id}
+                  className="template-card"
+                  onClick={() => onPick({ id: uid('it_'), type: 'slides', title: t.title, body: t.body, themeId: t.themeId, ...(t.logo ? { logo: true } : {}) })}
+                >
+                  <SlideView slide={{ id: t.id, kind: 'text', text: first, logo: t.logo }} theme={resolveTheme(t.themeId, lib.themes, t.themeId)} branding={branding} still />
+                  <span>{t.name}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ))}
     </Modal>
   );
 }

@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import type { Library, ServiceItem, Slide, Theme } from '../types';
+import type { Library, ServiceItem, Slide, TextStyle, Theme } from '../types';
 import { BOOKS, formatRef, getVerses, loadBible, validateRef, type BibleData } from '../lib/bible';
 import { songSlides } from '../lib/songs';
 import { resolveTheme } from '../lib/themes';
+import { loadRedLetter, redRanges } from '../lib/scriptureData';
 
 export function itemTitle(item: ServiceItem, lib: Library): string {
   switch (item.type) {
@@ -18,6 +19,8 @@ export function itemTitle(item: ServiceItem, lib: Library): string {
       return `Countdown ${Math.round(item.seconds / 60)} min`;
     case 'slides':
       return item.title || 'Slides';
+    case 'giving':
+      return lib.settings.giving?.title || 'Giving';
     case 'header':
       return item.title;
   }
@@ -28,6 +31,31 @@ export function versionLabel(id: string, lib: Library) {
 }
 
 export function itemTheme(item: ServiceItem, lib: Library): Theme {
+  const base = baseItemTheme(item, lib);
+  return 'style' in item && item.style ? applyTextStyle(base, item.style) : base;
+}
+
+/** Puts an item's own text changes (font, size, bold…) on top of its theme. */
+export function applyTextStyle(theme: Theme, st: TextStyle): Theme {
+  const f = theme.font;
+  return {
+    ...theme,
+    align: st.align ?? theme.align,
+    font: {
+      ...f,
+      family: st.family || f.family,
+      size: Math.round(f.size * (st.scale ?? 1)),
+      weight: st.bold === undefined ? f.weight : st.bold ? Math.max(700, f.weight) : Math.min(400, f.weight),
+      italic: st.italic ?? f.italic,
+      underline: st.underline ?? f.underline,
+      uppercase: st.uppercase ?? f.uppercase,
+      color: st.color || f.color,
+    },
+    ref: { ...theme.ref, size: Math.round(theme.ref.size * Math.min(1.4, Math.max(0.7, st.scale ?? 1))) },
+  };
+}
+
+function baseItemTheme(item: ServiceItem, lib: Library): Theme {
   const s = lib.settings;
   const own = 'themeId' in item ? item.themeId : undefined;
   if (item.type === 'scripture') return resolveTheme(own, lib.themes, s.scriptureThemeId);
@@ -48,10 +76,20 @@ export function scriptureSlides(bible: BibleData, item: Extract<ServiceItem, { t
     const group = verses.slice(i, i + n);
     const first = group[0].n;
     const last = group[group.length - 1].n;
+    // Join the verses and carry the words-of-Jesus ranges over into the joined text.
+    let text = '';
+    const red: [number, number][] = [];
+    group.forEach((v, gi) => {
+      if (gi) text += ' ';
+      if (group.length > 1) text += `${v.n} `;
+      for (const [a, b] of redRanges(item.version, ref.book, ref.chapter, v.n, v.text) ?? []) red.push([text.length + a, text.length + b]);
+      text += v.text;
+    });
     slides.push({
       id: `${item.id}-${first}`,
       kind: 'scripture',
-      text: group.length > 1 ? group.map((v) => `${v.n} ${v.text}`).join(' ') : group[0].text,
+      text,
+      ...(red.length ? { red } : {}),
       reference: `${BOOKS[ref.book].name} ${ref.chapter}:${first}${last > first ? '-' + last : ''} ${bible.short ?? item.version}`,
       label: `Verse ${first}${last > first ? '-' + last : ''}`,
     });
@@ -80,18 +118,39 @@ export function buildSlidesSync(item: ServiceItem, lib: Library, bible?: BibleDa
         .map((t) => t.trim())
         .filter(Boolean)
         .map((text, i) => ({ id: `${item.id}-${i}`, kind: 'text' as const, text, label: `Slide ${i + 1}` }));
+    case 'giving':
+      return [{ id: item.id, kind: 'giving', label: 'Giving', giving: structuredClone(lib.settings.giving) }];
     case 'header':
       return [];
   }
 }
 
+/** Whether the church logo shows on this item's slides: the item's own choice, else the branding defaults. */
+export function itemShowsLogo(item: ServiceItem, lib: Library): boolean {
+  if (item.logo !== undefined) return item.logo;
+  const b = lib.settings.branding;
+  if (!b) return false;
+  if (item.type === 'song') return b.onSongs;
+  if (item.type === 'scripture') return b.onScripture;
+  if (item.type === 'slides') return b.onSlides;
+  if (item.type === 'giving') return b.onGiving;
+  return false;
+}
+
+function finish(item: ServiceItem, lib: Library, slides: Slide[]): Slide[] {
+  const logo = itemShowsLogo(item, lib);
+  if (!item.notes && !logo) return slides;
+  return slides.map((s) => ({ ...s, ...(item.notes ? { notes: item.notes } : {}), ...(logo ? { logo: true } : {}) }));
+}
+
 export async function buildSlides(item: ServiceItem, lib: Library): Promise<Slide[]> {
+  if (item.type === 'scripture' && item.ref.book >= 39) await loadRedLetter();
   const slides = item.type === 'scripture' ? buildSlidesSync(item, lib, await loadBible(item.version)) : buildSlidesSync(item, lib);
-  return item.notes ? slides.map((s) => ({ ...s, notes: item.notes })) : slides;
+  return finish(item, lib, slides);
 }
 
 export function useItemSlides(item: ServiceItem | null, lib: Library): Slide[] {
-  const [slides, setSlides] = useState<Slide[]>(() => (item && item.type !== 'scripture' ? buildSlidesSync(item, lib) : []));
+  const [slides, setSlides] = useState<Slide[]>(() => (item && item.type !== 'scripture' ? finish(item, lib, buildSlidesSync(item, lib)) : []));
   useEffect(() => {
     let alive = true;
     if (!item) {

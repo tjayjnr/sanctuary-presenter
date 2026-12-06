@@ -8,6 +8,7 @@ import { toast } from '../components/Toast';
 import { useCtl } from './ControlApp';
 import { uid } from '../lib/util';
 import { BibleLibraryDialog } from './BibleLibraryDialog';
+import { crossRefsFor, loadCrossRefs } from '../lib/scriptureData';
 
 type Mode = 'browse' | 'search' | 'detect';
 
@@ -120,6 +121,9 @@ function Browse({ bible, onShow, onAdd }: { bible: BibleData; onShow: (r: BibleR
   const [chapter, setChapter] = useState<number | null>(null);
   const [range, setRange] = useState<[number, number] | null>(null);
   const parsed = useMemo(() => (q.trim() ? parseReference(q) : null), [q]);
+  const lib = useLib();
+  const order = lib.settings.bookOrder ?? 'canonical';
+  const setOrder = (o: 'canonical' | 'alpha') => update((d) => void (d.settings.bookOrder = o));
 
   const submit = (live: boolean) => {
     if (!parsed) return;
@@ -153,22 +157,46 @@ function Browse({ bible, onShow, onAdd }: { bible: BibleData; onShow: (r: BibleR
       <div className="list bible-browse">
         {book === null && (
           <>
-            <div className="group-label">Old Testament</div>
-            <div className="book-grid">
-              {BOOKS.slice(0, 39).map((b, i) => (
-                <button key={b.name} className="book" onClick={() => (setBook(i), setChapter(null))} title={b.name}>
-                  {b.short}
+            <div className="book-order">
+              <div className="seg">
+                <button className={order === 'canonical' ? 'active' : ''} onClick={() => setOrder('canonical')} title="Genesis to Revelation">
+                  Bible order
                 </button>
-              ))}
-            </div>
-            <div className="group-label">New Testament</div>
-            <div className="book-grid">
-              {BOOKS.slice(39).map((b, i) => (
-                <button key={b.name} className="book nt" onClick={() => (setBook(i + 39), setChapter(null))} title={b.name}>
-                  {b.short}
+                <button className={order === 'alpha' ? 'active' : ''} onClick={() => setOrder('alpha')} title="Alphabetical">
+                  A to Z
                 </button>
-              ))}
+              </div>
             </div>
+            {order === 'alpha' ? (
+              <div className="book-grid alpha">
+                {BOOKS.map((b, i) => ({ b, i }))
+                  .sort((x, y) => x.b.name.replace(/^\d\s*/, '').localeCompare(y.b.name.replace(/^\d\s*/, '')) || x.b.name.localeCompare(y.b.name))
+                  .map(({ b, i }) => (
+                    <button key={b.name} className={`book ${i >= 39 ? 'nt' : ''}`} onClick={() => (setBook(i), setChapter(null))} title={b.name}>
+                      {b.name}
+                    </button>
+                  ))}
+              </div>
+            ) : (
+              <>
+                <div className="group-label">Old Testament</div>
+                <div className="book-grid">
+                  {BOOKS.slice(0, 39).map((b, i) => (
+                    <button key={b.name} className="book" onClick={() => (setBook(i), setChapter(null))} title={b.name}>
+                      {b.short}
+                    </button>
+                  ))}
+                </div>
+                <div className="group-label">New Testament</div>
+                <div className="book-grid">
+                  {BOOKS.slice(39).map((b, i) => (
+                    <button key={b.name} className="book nt" onClick={() => (setBook(i + 39), setChapter(null))} title={b.name}>
+                      {b.short}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
           </>
         )}
         {book !== null && chapter === null && (
@@ -225,6 +253,7 @@ function Browse({ bible, onShow, onAdd }: { bible: BibleData; onShow: (r: BibleR
           </>
         )}
       </div>
+      {book !== null && chapter !== null && range && <RelatedVerses bible={bible} refFrom={{ book, chapter, verseStart: range[0], verseEnd: range[0] }} onShow={onShow} onAdd={onAdd} />}
       {book !== null && chapter !== null && range && (
         <div className="panel-foot">
           <span className="muted small grow">Shift+click to select several verses</span>
@@ -328,6 +357,49 @@ function Detect({ bible, onShow, onAdd }: { bible: BibleData; onShow: (r: BibleR
           </div>
         ))}
       </div>
+      {found[0] && <RelatedVerses bible={bible} refFrom={{ ...found[0].ref, verseEnd: found[0].ref.verseStart }} onShow={onShow} onAdd={onAdd} />}
     </>
+  );
+}
+
+/** Cross references for a verse (OpenBible.info, CC-BY), one click to preview, double-click to go live. */
+export function RelatedVerses({ bible, refFrom, onShow, onAdd }: { bible: BibleData; refFrom: BibleRef; onShow: (r: BibleRef, live?: boolean) => void; onAdd: (r: BibleRef) => void }) {
+  const [data, setData] = useState<Record<string, string> | null>(null);
+  const [open, setOpen] = useState(true);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    loadCrossRefs().then(setData, () => setFailed(true));
+  }, []);
+  const refs = data ? crossRefsFor(data, refFrom.book, refFrom.chapter, refFrom.verseStart) : [];
+  const title = formatRef(refFrom);
+  return (
+    <div className={`related ${open ? 'open' : ''}`}>
+      <button className="related-head" onClick={() => setOpen(!open)}>
+        <Icon name={open ? 'down' : 'up'} size={13} />
+        <span>Related to {title}</span>
+        <span className="muted small">{data ? refs.length : ''}</span>
+      </button>
+      {open && (
+        <div className="related-list">
+          {failed && <div className="empty small">Could not load related verses.</div>}
+          {data && refs.length === 0 && <div className="empty small">No related verses listed for {title}.</div>}
+          {refs.map((r, i) => {
+            const v = validateRef(bible, r);
+            if (!v) return null;
+            const text = bible.books[v.book][v.chapter - 1].slice(v.verseStart - 1, v.verseEnd).join(' ');
+            return (
+              <div key={i} className="verse-row related-row" onClick={() => onShow(v)} onDoubleClick={() => onShow(v, true)} title="Click to preview, double-click to go live">
+                <span className="vref">{formatRef(v)}</span>
+                <span className="related-text">{text}</span>
+                <button className="icon-btn sm" title="Add to the show" onClick={(e) => (e.stopPropagation(), onAdd(v))}>
+                  <Icon name="plus" size={13} />
+                </button>
+              </div>
+            );
+          })}
+          {data && refs.length > 0 && <div className="muted xsmall related-credit">Cross references: OpenBible.info (CC BY)</div>}
+        </div>
+      )}
+    </div>
   );
 }

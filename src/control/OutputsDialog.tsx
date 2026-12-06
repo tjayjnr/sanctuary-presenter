@@ -62,30 +62,37 @@ export function useOutputs() {
   return { screens, open, openOutput, closeOutput };
 }
 
+/** Turns an output on (picking a projector screen if none is chosen yet) or off. */
+export async function toggleOutput(o: OutputConfig, outputs: ReturnType<typeof useOutputs>) {
+  const setOut = (p: Partial<OutputConfig>) =>
+    update((d) => {
+      const x = d.settings.outputs.find((y) => y.id === o.id);
+      if (x) Object.assign(x, p);
+    });
+  if (outputs.open.includes(o.id)) {
+    await outputs.closeOutput(o.id);
+    setOut({ enabled: false });
+    return;
+  }
+  let displayId = o.displayId;
+  if (!displayId && outputs.screens.length) {
+    displayId = (outputs.screens.find((s) => !s.isControl) ?? outputs.screens[0]).id;
+    setOut({ displayId });
+  }
+  await outputs.openOutput({ ...o, displayId });
+  setOut({ enabled: true });
+}
+
 export function OutputsDialog({ outputs, onClose }: { outputs: ReturnType<typeof useOutputs>; onClose: () => void }) {
   const lib = useLib();
-  const { screens, open, openOutput, closeOutput } = outputs;
+  const { screens, open } = outputs;
   const setOut = (id: string, p: Partial<OutputConfig>) =>
     update((d) => {
       const o = d.settings.outputs.find((x) => x.id === id);
       if (o) Object.assign(o, p);
     });
 
-  const toggle = async (o: OutputConfig) => {
-    if (open.includes(o.id)) {
-      await closeOutput(o.id);
-      setOut(o.id, { enabled: false });
-    } else {
-      let displayId = o.displayId;
-      if (!displayId && screens.length) {
-        // Guess: first screen that is not the operator's.
-        displayId = (screens.find((s) => !s.isControl) ?? screens[0]).id;
-        setOut(o.id, { displayId });
-      }
-      await openOutput({ ...o, displayId });
-      setOut(o.id, { enabled: true });
-    }
-  };
+  const toggle = (o: OutputConfig) => toggleOutput(o, outputs);
 
   return (
     <Modal title="Screens & outputs" wide onClose={onClose}>

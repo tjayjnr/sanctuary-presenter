@@ -1,6 +1,8 @@
 import { SlideView } from '../components/SlideView';
 import { Icon } from '../components/Icon';
 import { useCtl } from './ControlApp';
+import { TextStyleBar } from './TextStyleBar';
+import { useState } from 'react';
 
 export function Monitors() {
   const ctl = useCtl();
@@ -8,6 +10,7 @@ export function Monitors() {
   const l = ctl.live;
   const pSlide = p ? p.slides[p.index] : null;
   const lSlide = l ? l.slides[l.index] : null;
+  const [textOpen, setTextOpen] = useState(false);
   const isVideo = lSlide?.kind === 'media' && lSlide.media?.kind === 'video';
   return (
     <div className="monitors">
@@ -16,7 +19,7 @@ export function Monitors() {
           <span className="monitor-tag preview">PREVIEW</span>
           <span className="monitor-title">{p ? `${p.title} · ${pSlide?.label ?? ''}` : 'Nothing in preview'}</span>
         </div>
-        <SlideView slide={pSlide} theme={p?.theme ?? null} timer={ctl.timer} className="monitor-screen" video={{ playing: false, seq: 0 }} />
+        <SlideView slide={pSlide} theme={p?.theme ?? null} timer={ctl.timer} className="monitor-screen" video={{ playing: false, seq: 0 }} branding={ctl.branding} redLetter={p?.red} />
         <div className="monitor-controls">
           <button className="icon-btn" disabled={!p || p.index <= 0} onClick={() => ctl.setPreviewIndex((p?.index ?? 0) - 1)} title="Previous slide in preview">
             <Icon name="left" />
@@ -25,11 +28,25 @@ export function Monitors() {
           <button className="icon-btn" disabled={!p || p.index >= p.slides.length - 1} onClick={() => ctl.setPreviewIndex((p?.index ?? 0) + 1)} title="Next slide in preview">
             <Icon name="right" />
           </button>
+          <button className={`icon-btn ${textOpen ? 'active' : ''}`} disabled={!p || p.item.type === 'media'} onClick={() => setTextOpen(!textOpen)} title="Text size, font, bold, italic…">
+            <span style={{ fontWeight: 800, fontSize: 13 }}>Aa</span>
+          </button>
+          {p?.slides.some((x) => x.red) && (
+            <button className={`btn xs red-toggle ${p.red ? 'on' : ''}`} onClick={() => ctl.setPreviewRed(!p.red)} title="Show the words of Jesus in red. Check the preview, then send it live.">
+              <span className="red-dot" /> Red letters
+            </button>
+          )}
           <span className="grow" />
           <button className="btn btn-live go-live" disabled={!p} onClick={ctl.previewToLive} title="Send preview to the screens (Enter)">
             Go live <Icon name="right" />
           </button>
         </div>
+        {textOpen && p && p.item.type !== 'media' && p.item.type !== 'header' && (
+          <div className="monitor-textbar">
+            <TextStyleBar compact value={'style' in p.item ? p.item.style : undefined} onChange={(st) => ctl.restyle('preview', st)} />
+            <div className="muted xsmall">{ctl.live?.item.id === p.item.id ? 'Also changes what is live now.' : 'Applies to this whole item. Send it live when it looks right.'}</div>
+          </div>
+        )}
       </div>
 
       <div className="monitor">
@@ -38,7 +55,7 @@ export function Monitors() {
           <span className="monitor-title">{l ? `${l.title} · ${lSlide?.label ?? ''}` : 'Screens are clear'}</span>
         </div>
         <div className="live-frame">
-          <SlideView slide={lSlide} theme={l?.theme ?? null} black={ctl.flags.black} hideText={ctl.flags.hideText} timer={ctl.timer} video={ctl.video} className="monitor-screen" />
+          <SlideView slide={lSlide} theme={l?.theme ?? null} black={ctl.flags.black} hideText={ctl.flags.hideText} timer={ctl.timer} video={ctl.video} className="monitor-screen" branding={ctl.branding} redLetter={l?.red} />
           {(ctl.flags.black || ctl.flags.hideText) && <div className="live-flag">{ctl.flags.black ? 'BLACK SCREEN' : 'TEXT HIDDEN'}</div>}
         </div>
         <div className="monitor-controls">

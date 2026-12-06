@@ -69,6 +69,62 @@ export const BUILTIN_THEMES: Theme[] = [
     box: { enabled: true, color: '#0b0d14', opacity: 0.85, radius: 18 },
     ref: { size: 34, color: '#f5d78e', position: 'below', uppercase: true },
   }),
+  // Motion backgrounds added in 0.3
+  t('th_embers', 'Rising Embers (motion)', { type: 'motion', motion: 'embers', colors: ['#120604', '#ff7a2f', '#ffd27a'] }, { category: 'lyrics' }),
+  t('th_flow', 'Colour Flow (motion)', { type: 'motion', motion: 'flow', colors: ['#2b0f54', '#0f6fb3', '#c2185b'] }, { category: 'lyrics' }),
+  t('th_clouds', 'Soft Clouds (motion)', { type: 'motion', motion: 'clouds', colors: ['#3d5f8f', '#b7cbe6', '#ffffff'] }, { category: 'any', font: { color: '#ffffff' } as Theme['font'] }),
+  t('th_ribbons', 'Silk Ribbons (motion)', { type: 'motion', motion: 'ribbons', colors: ['#07061a', '#7b4dff', '#ff5fa2'] }, { category: 'lyrics', font: { family: 'Inter', weight: 700 } as Theme['font'] }),
+  t('th_snow', 'Gentle Snow (motion)', { type: 'motion', motion: 'snow', colors: ['#0a1a2e', '#24476e', '#ffffff'] }, { category: 'any', font: { family: 'Lora', weight: 600 } as Theme['font'] }),
+  t('th_grid', 'Neon Grid (motion)', { type: 'motion', motion: 'grid', colors: ['#06021a', '#ff3fa4', '#38e1ff'] }, {
+    category: 'lyrics',
+    font: { family: 'Oswald', weight: 600, size: 110, uppercase: true, letterSpacing: 1 } as Theme['font'],
+  }),
+  t('th_leaks', 'Golden Light Leaks (motion)', { type: 'motion', motion: 'leaks', colors: ['#100904', '#ff9d2e', '#ff4f6d'] }, { category: 'any' }),
+  t('th_cross', 'The Cross (motion)', { type: 'motion', motion: 'cross', colors: ['#05060c', '#f3c766', '#fff6dc'] }, {
+    category: 'any',
+    font: { family: 'Playfair Display', weight: 600 } as Theme['font'],
+  }),
+  t('th_worship_night', 'Worship Night (motion)', { type: 'motion', motion: 'bokeh', colors: ['#05030f', '#5b3cc4', '#2bd1ff'] }, { category: 'lyrics', font: { family: 'Inter', weight: 800, uppercase: true, letterSpacing: 1 } as Theme['font'] }),
+  t('th_sunrise', 'Sunrise (motion)', { type: 'motion', motion: 'flow', colors: ['#2a0b2e', '#ff6a3d', '#ffc24b'] }, { category: 'any' }),
+  t('th_deep_sea', 'Deep Sea (motion)', { type: 'motion', motion: 'aurora', colors: ['#010b14', '#00796b', '#26c6da'] }, { category: 'any' }),
+  t('th_christmas', 'Christmas (motion)', { type: 'motion', motion: 'snow', colors: ['#3a0710', '#7d1022', '#ffe9a8'] }, { category: 'any', font: { family: 'Playfair Display', weight: 700 } as Theme['font'], ref: { color: '#ffe08a' } as Theme['ref'] }),
+  t('th_easter', 'Easter Morning (motion)', { type: 'motion', motion: 'rays', colors: ['#3b2a4f', '#ffd38a', '#fff8e6'] }, { category: 'any', font: { family: 'Lora', weight: 700 } as Theme['font'] }),
+  // Still backgrounds added in 0.3
+  t('th_scripture_slate', 'Scripture Slate', { type: 'gradient', colors: ['#111418', '#1e252e', '#0b0d10'], angle: 170 }, {
+    category: 'scripture',
+    font: { family: 'Lora', weight: 500, size: 86, lineHeight: 1.38 } as Theme['font'],
+    align: 'left',
+    ref: { size: 40, color: '#8fb8ff', position: 'top', uppercase: true },
+  }),
+  t('th_scripture_card', 'Scripture Card', { type: 'gradient', colors: ['#1a2238', '#2c3e66', '#1a2238'], angle: 135 }, {
+    category: 'scripture',
+    font: { family: 'Playfair Display', weight: 500, size: 80, lineHeight: 1.35 } as Theme['font'],
+    box: { enabled: true, color: '#000000', opacity: 0.38, radius: 28 },
+    ref: { size: 40, color: '#ffd98a', position: 'below', uppercase: true },
+  }),
+  t('th_clean_white', 'Clean White', { type: 'color', color: '#f7f7f5' }, {
+    category: 'any',
+    shadow: false,
+    font: { family: 'Inter', weight: 700, color: '#15171c' } as Theme['font'],
+    ref: { color: '#9a6b12' } as Theme['ref'],
+  }),
+  t('th_sunset', 'Sunset', { type: 'gradient', colors: ['#2b1055', '#d53369', '#fbb03b'], angle: 160 }, { category: 'any' }),
+  t('th_teal', 'Teal and Navy', { type: 'gradient', colors: ['#04202b', '#0b4f60', '#04202b'], angle: 140 }, { category: 'any' }),
+  t('th_rose', 'Rose Gold', { type: 'gradient', colors: ['#2a1016', '#7a3b46', '#d6a38a'], angle: 150 }, { category: 'any', font: { family: 'Playfair Display', weight: 600 } as Theme['font'] }),
+  t('th_announce', 'Announcement Bold', { type: 'gradient', colors: ['#0d1b3d', '#1f4fd1', '#0d1b3d'], angle: 120 }, {
+    category: 'any',
+    font: { family: 'Montserrat', weight: 800, size: 110, lineHeight: 1.15 } as Theme['font'],
+  }),
+  t('th_lower_light', 'Lower Third Light', { type: 'color', color: '#00ff00' }, {
+    category: 'any',
+    layout: 'lowerThird',
+    valign: 'bottom',
+    padding: 60,
+    font: { family: 'Inter', weight: 700, size: 54, lineHeight: 1.2, color: '#14161c' } as Theme['font'],
+    shadow: false,
+    box: { enabled: true, color: '#ffffff', opacity: 0.92, radius: 14 },
+    ref: { size: 34, color: '#1f5fcf', position: 'below', uppercase: true },
+  }),
 ];
 
 export function resolveTheme(id: string | undefined, custom: Theme[], fallback: string): Theme {

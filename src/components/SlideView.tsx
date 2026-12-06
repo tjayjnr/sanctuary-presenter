@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import type { Branding, GivingInfo, LiveState, Slide, Theme } from '../types';
+import type { Branding, GivingInfo, LiveState, Slide, Theme, TriviaSlide } from '../types';
 import QRCode from 'qrcode';
 import { timerRemaining } from '../lib/live';
 import { fmtTime } from '../lib/util';
@@ -437,6 +437,7 @@ export function SlideCanvas({ slide, theme, black, hideText, timer, still, muted
         </div>
       )}
       {!hideText && slide?.kind === 'countdown' && timer && <CountdownView timer={timer} theme={theme} />}
+      {!hideText && slide?.kind === 'trivia' && slide.trivia && <TriviaView t={slide.trivia} theme={theme} bottom={showLogo ? bottomPad : 70} />}
       {!hideText && slide?.kind === 'giving' && slide.giving && <GivingView info={slide.giving} theme={theme} bottom={showLogo ? bottomPad : 80} />}
       {!hideText && showFooter && slide?.footer && !lower && <div className="slide-footer">{slide.footer}</div>}
       {showLogo && <LogoBug b={branding!} />}
@@ -495,6 +496,49 @@ function GivingCard({ m, theme }: { m: GivingInfo['methods'][number]; theme: The
         <div className="giving-detail">{m.detail}</div>
         {qr && <img className="giving-qr" src={qr} alt="" />}
       </div>
+    </div>
+  );
+}
+
+function TriviaView({ t, theme, bottom }: { t: TriviaSlide; theme: Theme; bottom: number }) {
+  const f = theme.font;
+  const letters = 'ABCDEF';
+  const qSize = t.q.length > 110 ? 76 : t.q.length > 70 ? 88 : 100;
+  return (
+    <div className="trivia" style={{ bottom, color: f.color, fontFamily: `"${f.family}", "Segoe UI", sans-serif`, textShadow: theme.shadow ? '0 3px 16px rgba(0,0,0,.55)' : 'none' }}>
+      <div className="trivia-top">
+        <span className="trivia-tag" style={{ background: hexA(theme.ref.color, 0.22), color: theme.ref.color }}>
+          {t.category}
+        </span>
+        <span className="trivia-count">
+          Question {t.n} of {t.total}
+        </span>
+      </div>
+      <div className="trivia-q" style={{ fontSize: qSize, fontWeight: f.weight, fontStyle: f.italic ? 'italic' : 'normal' }}>
+        {t.q}
+      </div>
+      {t.choices.length > 0 ? (
+        <div className="trivia-choices">
+          {t.choices.map((c, i) => {
+            const right = c === t.answer;
+            return (
+              <div key={i} className={`trivia-choice ${t.reveal ? (right ? 'right' : 'wrong') : ''}`}>
+                <span className="trivia-letter" style={{ background: t.reveal && right ? '#22c55e' : hexA(theme.ref.color, 0.9) }}>
+                  {t.reveal && right ? '✓' : letters[i]}
+                </span>
+                <span>{c}</span>
+              </div>
+            );
+          })}
+        </div>
+      ) : (
+        t.reveal && <div className="trivia-answer">{t.answer}</div>
+      )}
+      {t.reveal && t.ref && (
+        <div className="trivia-ref" style={{ color: theme.ref.color }}>
+          {t.ref}
+        </div>
+      )}
     </div>
   );
 }

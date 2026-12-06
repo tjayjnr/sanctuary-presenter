@@ -78,7 +78,9 @@
   },
   "author": "Sanctuary Presenter",
   "dependencies": {
-    "electron-updater": "^6.8.11"
+    "@anthropic-ai/sdk": "^1.17.0",
+    "electron-updater": "^6.8.11",
+    "openai": "^7.71.0"
   },
   "repository": {
     "type": "git",

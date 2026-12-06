@@ -31,6 +31,7 @@ For development with hot reload: `npm run dev`. Tests: `npm test`.
 - **Themes:** 13 built-in themes including motion backgrounds. Duplicate any theme to customise fonts, colours, backgrounds (colour, gradient, motion, picture, video), text boxes, lower thirds and the scripture reference style.
 - **Outputs:** any number of audience screens, plus stage displays showing current and next slide, clock, countdown, notes and messages. Audience outputs can be set to a green-screen lower third for livestream keying.
 - **Media:** pictures, fliers and videos show full screen; music files play from the operator PC.
+- **AI assistant** (**Assistant** button or **Ctrl+K**): uses your own Claude (Anthropic) or ChatGPT (OpenAI) API key. Makes slides, cleans up and splits pasted lyrics (never changes the words), writes sermon outlines that go into the service with stage notes, finds scriptures by topic (verse text always comes from the built-in Bibles), designs event fliers for the screen and social media (optional AI background picture with an OpenAI key), designs slide themes, and answers planning questions. In the desktop app keys are encrypted by Windows and calls are made from the main process; in the web version keys stay in that browser.
 
 Your library is saved in `%APPDATA%\Sanctuary Presenter\library.json` (with a `.bak` backup), and imported media in the `media` folder next to it.
 
@@ -41,10 +42,11 @@ electron/        main process (windows, screens, storage, media protocol) and pr
 src/control/     operator window: service, songs, Bible, media, themes, slide grid, monitors, timer
 src/output/      audience and stage display windows
 src/components/  slide renderer (shared by thumbnails, monitors and outputs), icons, modal
+src/ai/          AI assistant: provider client, task prompts/schemas, flier renderer, dialogs (keys/calls in electron/ai.cjs)
 src/lib/         Bible data + reference parser, song parser, themes, store, live channel
 public/bibles/   compact Bible JSON (regenerate with scripts/prepare-bibles.mjs)
 ```
 
 ## Roadmap
 
-See PLAN.md. Next: microphone verse detection, camera inputs, PowerPoint/PDF import, slide & flier designer, weekly planner with reminders, AI assistant, Spotify playback control.
+See PLAN.md. Next: microphone verse detection, camera inputs, PowerPoint/PDF import, slide & flier designer, weekly planner with reminders, Spotify playback control.

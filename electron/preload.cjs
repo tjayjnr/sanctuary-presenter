@@ -32,3 +32,12 @@ contextBridge.exposeInMainWorld('sp', {
     return () => ipcRenderer.removeListener('output:closed', fn);
   },
 });
+
+// Built-in AI assistant. Keys stay in the main process; this only exposes status and requests.
+contextBridge.exposeInMainWorld('spAI', {
+  keys: () => ipcRenderer.invoke('ai:keys'),
+  setKey: (provider, key) => ipcRenderer.invoke('ai:setKey', { provider, key }),
+  run: (req) => ipcRenderer.invoke('ai:run', req),
+  image: (req) => ipcRenderer.invoke('ai:image', req),
+  saveImage: (name, dataUrl) => ipcRenderer.invoke('ai:saveImage', { name, dataUrl }),
+});

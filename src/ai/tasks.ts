@@ -223,7 +223,7 @@ export function cleanFlier(f: FlierSpec): FlierSpec {
 export interface ThemeResult {
   name: string;
   category: 'lyrics' | 'scripture' | 'any';
-  background: { type: 'color' | 'gradient' | 'motion'; colors: string[]; angle: number; motion: 'aurora' | 'waves' | 'bokeh' | 'stars' | 'rays' };
+  background: { type: 'color' | 'gradient' | 'motion'; colors: string[]; angle: number; motion: 'aurora' | 'waves' | 'bokeh' | 'stars' | 'rays' | 'embers' | 'flow' | 'clouds' | 'ribbons' | 'snow' | 'grid' | 'leaks' | 'cross' };
   font: { family: string; weight: number; size: number; color: string; uppercase: boolean; italic: boolean; lineHeight: number };
   align: 'left' | 'center' | 'right';
   valign: 'top' | 'middle' | 'bottom';
@@ -238,7 +238,7 @@ export const themeSchema = obj({
     type: en(['color', 'gradient', 'motion'], 'motion = gently animated background'),
     colors: arr(str('hex colour'), 'Exactly 3 hex colours (dark to light usually)'),
     angle: num('Gradient angle in degrees, 0-360'),
-    motion: en(['aurora', 'waves', 'bokeh', 'stars', 'rays'], 'Used when type is motion'),
+    motion: en(['aurora', 'waves', 'bokeh', 'stars', 'rays', 'embers', 'flow', 'clouds', 'ribbons', 'snow', 'grid', 'leaks', 'cross'], 'Used when type is motion'),
   }),
   font: obj({
     family: en(FONTS),
@@ -262,7 +262,7 @@ export function themeFromResult(r: ThemeResult): Theme {
   const base = structuredClone(BUILTIN_THEMES.find((t) => t.id === 'th_midnight') ?? BUILTIN_THEMES[0]);
   const colors = (r.background?.colors ?? []).map((c, i) => safeHex(c, base.bg.colors[i] ?? '#000000'));
   while (colors.length < 3) colors.push(colors[colors.length - 1] ?? '#000000');
-  const motions = ['aurora', 'waves', 'bokeh', 'stars', 'rays'] as const;
+  const motions = ['aurora', 'waves', 'bokeh', 'stars', 'rays', 'embers', 'flow', 'clouds', 'ribbons', 'snow', 'grid', 'leaks', 'cross'] as const;
   return {
     ...base,
     id: uid('th_'),

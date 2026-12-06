@@ -58,3 +58,8 @@ public/bibles/   compact Bible JSON (regenerate with scripts/prepare-bibles.mjs)
 ## Roadmap
 
 See PLAN.md. Next: microphone verse detection, camera inputs, PowerPoint/PDF import, slide & flier designer, weekly planner with reminders, Spotify playback control.
+
+## Data credits
+
+- Cross references (Related verses): OpenBible.info, CC BY, https://www.openbible.info/labs/cross-references/ (built by `scripts/prepare-crossrefs.mjs`).
+- Words of Jesus (red letters): marked from public-domain KJV USFM with `\wj` markup (built by `scripts/prepare-redletter.mjs`). Exact in KJV; other versions colour verses that are entirely His words.

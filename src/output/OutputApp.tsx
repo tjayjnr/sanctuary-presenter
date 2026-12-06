@@ -46,6 +46,8 @@ export function OutputApp() {
         video={s.video}
         muted={!cfg?.audio}
         forceLowerThird={cfg?.lowerThird}
+        branding={s.branding}
+        redLetter={s.redLetter}
         className="output-stage"
       />
     </div>
@@ -65,8 +67,8 @@ export function StageApp() {
   const timerActive = s.timer.running || rem !== emptyLive().timer.remaining;
   const cur = s.slide;
   const curText =
-    cur?.kind === 'media' ? `[${cur.media?.kind === 'video' ? 'Video' : 'Picture'}] ${cur.label ?? ''}` : cur?.kind === 'countdown' ? 'Countdown on screen' : cur?.text ?? '';
-  const nextText = s.next ? (s.next.kind === 'media' ? `[Media] ${s.next.label ?? ''}` : s.next.text ?? '') : '';
+    cur?.kind === 'media' ? `[${cur.media?.kind === 'video' ? 'Video' : 'Picture'}] ${cur.label ?? ''}` : cur?.kind === 'countdown' ? 'Countdown on screen' : plain(cur?.kind === 'giving' ? 'Giving slide on screen' : cur?.text ?? '');
+  const nextText = s.next ? (s.next.kind === 'media' ? `[Media] ${s.next.label ?? ''}` : plain(s.next.text ?? '')) : '';
   return (
     <div className="stage-root">
       <div className="stage-top">
@@ -87,4 +89,9 @@ export function StageApp() {
       {cur?.notes && <div className="stage-notes">{cur.notes}</div>}
     </div>
   );
+}
+
+/** Slide text without the **bold** / *italic* / __underline__ marks. */
+function plain(t: string) {
+  return t.replace(/\*\*([^*\n]+?)\*\*|__([^_\n]+?)__|\*([^*\n]+?)\*/g, (_, a, b, c) => a ?? b ?? c);
 }

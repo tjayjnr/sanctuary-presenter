@@ -16,6 +16,8 @@ export const emptyLive = (): LiveState => ({
   stageMessage: '',
   video: { playing: true, seq: 0 },
   outputs: [],
+  branding: null,
+  redLetter: false,
 });
 
 type Msg = { type: 'state'; state: LiveState } | { type: 'hello' };

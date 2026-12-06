@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import type { LiveState, ServiceItem, Slide, Theme, TimerState } from '../types';
+import type { Branding, LiveState, TextStyle, ServiceItem, Slide, Theme, TimerState } from '../types';
 import { getLib, update, useLib } from '../lib/store';
 import { createLiveBus, emptyLive } from '../lib/live';
 import { buildSlides, itemTheme, itemTitle } from './itemSlides';
@@ -9,9 +9,10 @@ import { BiblePanel } from './BiblePanel';
 import { MediaPanel } from './MediaPanel';
 import { ThemesPanel } from './ThemesPanel';
 import { SlideGrid } from './SlideGrid';
+import { Bin } from './Bin';
 import { Monitors } from './Monitors';
 import { TimerPanel } from './TimerPanel';
-import { OutputsDialog, useOutputs } from './OutputsDialog';
+import { OutputsDialog, toggleOutput, useOutputs } from './OutputsDialog';
 import { Icon } from '../components/Icon';
 import { Toasts, toast } from '../components/Toast';
 import { parseReference } from '../lib/refparser';
@@ -19,6 +20,7 @@ import { useAppearance } from '../lib/appearance';
 import { AppearanceDialog } from './AppearanceDialog';
 import { AboutDialog, useUpdates } from './AboutDialog';
 import { AssistantDialog } from '../ai/AssistantDialog';
+import { BrandingDialog, useBranding } from './BrandingDialog';
 
 export interface Deck {
   item: ServiceItem;
@@ -27,6 +29,8 @@ export interface Deck {
   theme: Theme;
   title: string;
   inService: boolean;
+  /** Words of Jesus in red for this deck. */
+  red: boolean;
 }
 
 interface Ctl {
@@ -50,6 +54,13 @@ interface Ctl {
   setVideo(v: LiveState['video']): void;
   addToService(item: ServiceItem): void;
   openOutputs(): void;
+  logoOn: boolean;
+  /** Change the text style of the item in preview or live (saved to the service when it is a service item). */
+  restyle(which: 'preview' | 'live', style: TextStyle | undefined): void;
+  /** Switch words of Jesus in red on or off in preview (and remember the choice). */
+  setPreviewRed(on: boolean): void;
+  /** Logo settings as they appear on screen right now (null when off). */
+  branding: Branding | null;
 }
 
 const CtlContext = createContext<Ctl>(null!);
@@ -66,9 +77,11 @@ export function ControlApp() {
   const [flags, setFlagsState] = useState({ black: false, hideText: false });
   const [timer, setTimer] = useState<TimerState>(emptyLive().timer);
   const [stageMessage, setStageMessage] = useState('');
+  const [logoOn, setLogoOn] = useState(true);
   const [video, setVideo] = useState<LiveState['video']>({ playing: true, seq: 0 });
   const [outputsOpen, setOutputsOpen] = useState(false);
   const [appearanceOpen, setAppearanceOpen] = useState(false);
+  const [brandingOpen, setBrandingOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
   const updates = useUpdates();
@@ -79,7 +92,7 @@ export function ControlApp() {
     const l = getLib();
     const slides = await buildSlides(item, l);
     if (!slides.length) return null;
-    return { item, slides, index: Math.max(0, Math.min(index, slides.length - 1)), theme: itemTheme(item, l), title: itemTitle(item, l), inService };
+    return { item, slides, index: Math.max(0, Math.min(index, slides.length - 1)), theme: itemTheme(item, l), title: itemTitle(item, l), inService, red: l.settings.redLetter };
   }, []);
 
   const startCountdownIfNeeded = useCallback((deck: Deck) => {
@@ -112,17 +125,38 @@ export function ControlApp() {
     startCountdownIfNeeded(preview);
   }, [preview, startCountdownIfNeeded]);
 
-  // Keep decks in sync when songs/themes are edited while live.
+  const restyle = useCallback(
+    (which: 'preview' | 'live', style: TextStyle | undefined) => {
+      const deck = which === 'preview' ? preview : live;
+      if (!deck || deck.item.type === 'header' || deck.item.type === 'media') return;
+      const item = { ...deck.item, style } as ServiceItem;
+      const theme = itemTheme(item, getLib());
+      const fix = (d: Deck | null) => (d && d.item.id === item.id ? { ...d, item, theme } : d);
+      setPreview(fix);
+      setLive(fix);
+      if (deck.inService)
+        update((d) => {
+          const s = d.services.find((x) => x.id === d.currentServiceId);
+          const it = s?.items.find((x) => x.id === item.id);
+          if (it && it.type !== 'header' && it.type !== 'media') (it as { style?: TextStyle }).style = style;
+        });
+    },
+    [preview, live],
+  );
+
+  // Keep decks in sync when songs/themes/service items are edited while live.
   useEffect(() => {
     const refresh = async (d: Deck | null, set: (d: Deck | null) => void) => {
       if (!d) return;
-      const nd = await makeDeck(d.item, d.index, d.inService);
-      if (nd) set({ ...nd, index: Math.min(d.index, nd.slides.length - 1) });
+      const l = getLib();
+      const fresh = d.inService ? l.services.find((s) => s.id === l.currentServiceId)?.items.find((x) => x.id === d.item.id) ?? d.item : d.item;
+      const nd = await makeDeck(fresh, d.index, d.inService);
+      if (nd) set({ ...nd, red: d.red, index: Math.min(d.index, nd.slides.length - 1) });
     };
     refresh(live, setLive);
     refresh(preview, setPreview);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lib.songs, lib.themes, lib.settings.songThemeId, lib.settings.scriptureThemeId, lib.settings.versesPerSlide, lib.settings.showSongFooter]);
+  }, [lib.songs, lib.themes, lib.services, lib.media, lib.settings.songThemeId, lib.settings.scriptureThemeId, lib.settings.versesPerSlide, lib.settings.showSongFooter, lib.settings.branding, lib.settings.giving]);
 
   const step = useCallback(
     (dir: 1 | -1) => {
@@ -171,6 +205,8 @@ export function ControlApp() {
     toast(`Added "${itemTitle(item, getLib())}" to ${getLib().services.find((s) => s.id === getLib().currentServiceId)?.name}`);
   }, []);
 
+  const branding = useBranding();
+
   // ---- Broadcast live state to outputs ----
   const busRef = useRef<ReturnType<typeof createLiveBus> | null>(null);
   const rev = useRef(0);
@@ -188,8 +224,10 @@ export function ControlApp() {
       stageMessage,
       video,
       outputs: lib.settings.outputs,
+      branding: logoOn ? branding : null,
+      redLetter: live?.red ?? false,
     };
-  }, [live, flags, timer, stageMessage, video, lib.settings.outputs]);
+  }, [live, flags, timer, stageMessage, video, lib.settings.outputs, branding, logoOn]);
   const stateRef = useRef(liveState);
   stateRef.current = liveState;
   useEffect(() => {
@@ -253,66 +291,99 @@ export function ControlApp() {
     setVideo,
     addToService,
     openOutputs: () => setOutputsOpen(true),
+    logoOn,
+    restyle,
+    setPreviewRed: (on) => {
+      if (preview) setPreview({ ...preview, red: on });
+      update((d) => void (d.settings.redLetter = on));
+    },
+    branding: logoOn ? branding : null,
   };
 
   const svc = lib.services.find((s) => s.id === lib.currentServiceId);
   const tabs: { id: Tab; label: string; icon: string; key: string }[] = [
-    { id: 'service', label: 'Service', icon: 'list', key: 'F1' },
+    { id: 'service', label: 'Show', icon: 'list', key: 'F1' },
     { id: 'songs', label: 'Songs', icon: 'music', key: 'F2' },
     { id: 'bible', label: 'Bible', icon: 'book', key: 'F3' },
     { id: 'media', label: 'Media', icon: 'image', key: '' },
     { id: 'themes', label: 'Themes', icon: 'palette', key: '' },
   ];
-  const activeOutputs = lib.settings.outputs.filter((o) => outputs.open.includes(o.id)).length;
 
   return (
     <CtlContext.Provider value={ctl}>
       <div className="app">
-        <header className="topbar">
+        <header className="toolbar">
           <div className="brand">
             <div className="brand-mark">✦</div>
-            <div>
-              <div className="brand-name">Sanctuary Presenter</div>
+            <div className="brand-text">
+              <div className="brand-name">Sanctuary</div>
               <div className="brand-sub">{svc ? `${svc.name} · ${new Date(svc.date + 'T00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}` : ''}</div>
             </div>
           </div>
-          <div className="topbar-center">
+          <nav className="tool-group">
+            {tabs.map((t) => (
+              <button key={t.id} className={`tool ${tab === t.id ? 'active' : ''}`} onClick={() => setTab(t.id)} title={t.key ? `${t.label} (${t.key})` : t.label}>
+                <Icon name={t.icon} size={19} />
+                <span>{t.label}</span>
+              </button>
+            ))}
+          </nav>
+          <div className="toolbar-center">
             <QuickBible />
           </div>
-          <div className="topbar-right">
-            <label className="toggle" title="When on, clicking a slide sends it straight to the screen">
+          <div className="tool-group">
+            {(['audience', 'stage'] as const).map((kind) => {
+              const o = lib.settings.outputs.find((x) => x.kind === kind);
+              const on = !!o && outputs.open.includes(o.id);
+              return (
+                <button
+                  key={kind}
+                  className={`tool status ${on ? 'on' : ''}`}
+                  disabled={!o}
+                  title={on ? `Turn off ${o?.name}` : `Turn on ${o?.name ?? kind}`}
+                  onClick={() => o && toggleOutput(o, outputs)}
+                >
+                  <span className="status-dot" />
+                  <span>{kind === 'audience' ? 'Audience' : 'Stage'}</span>
+                </button>
+              );
+            })}
+            <button className="tool" onClick={() => setOutputsOpen(true)} title="Screens and outputs">
+              <Icon name="monitor" size={19} />
+              <span>Screens</span>
+            </button>
+          </div>
+          <div className="tool-group">
+            <button
+              className={`tool ${logoOn && branding ? 'active' : ''}`}
+              onClick={() => (branding ? setLogoOn(!logoOn) : setBrandingOpen(true))}
+              onContextMenu={(e) => (e.preventDefault(), setBrandingOpen(true))}
+              title={branding ? `Church logo on screen: ${logoOn ? 'on' : 'off'} (right-click for logo settings)` : 'Set up your church logo'}
+            >
+              <Icon name="badge" size={19} />
+              <span>Logo</span>
+            </button>
+            <label className="tool toggle-tool" title="When on, clicking a slide sends it straight to the screen">
               <input type="checkbox" checked={lib.settings.clickGoesLive} onChange={(e) => update((d) => void (d.settings.clickGoesLive = e.target.checked))} />
-              <span>Click goes live</span>
+              <span>Click live</span>
             </label>
-            {updates.status.state === 'ready' && (
-              <button className="btn sm btn-primary update-pill" onClick={() => setAboutOpen(true)} title="A new version is ready to install">
-                <Icon name="download" /> Update ready
-              </button>
-            )}
-            <button className="btn" onClick={() => setAiOpen(true)} title="AI assistant: slides, lyrics, sermons, scripture, fliers and themes (Ctrl+K)">
-              <Icon name="wand" /> Assistant
+            <button className="tool" onClick={() => setAiOpen(true)} title="AI assistant: slides, lyrics, sermons, scripture, fliers and themes (Ctrl+K)">
+              <Icon name="wand" size={19} />
+              <span>Assistant</span>
             </button>
-            <button className="icon-btn" onClick={() => setAboutOpen(true)} title="About, updates and backup">
-              <Icon name="sparkle" />
+            <button className="tool" onClick={() => setAppearanceOpen(true)} title="Appearance: dark, light, system and more">
+              <Icon name="palette" size={19} />
+              <span>Look</span>
             </button>
-            <button className="icon-btn" onClick={() => setAppearanceOpen(true)} title="Appearance: dark, light, system and more">
-              <Icon name="palette" />
-            </button>
-            <button className={`btn ${activeOutputs ? 'btn-live' : 'btn-primary'}`} onClick={() => setOutputsOpen(true)}>
-              <Icon name="monitor" /> {activeOutputs ? `${activeOutputs} screen${activeOutputs > 1 ? 's' : ''} on` : 'Screens'}
+            <button className={`tool ${updates.status.state === 'ready' ? 'has-update' : ''}`} onClick={() => setAboutOpen(true)} title="About, updates and backup">
+              <Icon name={updates.status.state === 'ready' ? 'download' : 'sparkle'} size={19} />
+              <span>{updates.status.state === 'ready' ? 'Update' : 'About'}</span>
             </button>
           </div>
         </header>
         <div className="main">
           <aside className="sidebar">
-            <nav className="tabs">
-              {tabs.map((t) => (
-                <button key={t.id} className={`tab ${tab === t.id ? 'active' : ''}`} onClick={() => setTab(t.id)} title={t.key ? `${t.label} (${t.key})` : t.label}>
-                  <Icon name={t.icon} />
-                  <span>{t.label}</span>
-                </button>
-              ))}
-            </nav>
+            <div className="sidebar-title">{tabs.find((t) => t.id === tab)?.label}</div>
             <div className="sidebar-body">
               {tab === 'service' && <ServicePanel />}
               {tab === 'songs' && <SongsPanel />}
@@ -323,6 +394,7 @@ export function ControlApp() {
           </aside>
           <section className="center">
             <SlideGrid />
+            <Bin />
           </section>
           <aside className="rightcol">
             <Monitors />
@@ -331,6 +403,7 @@ export function ControlApp() {
         </div>
         {aiOpen && <AssistantDialog onClose={() => setAiOpen(false)} />}
         {aboutOpen && <AboutDialog updates={updates} onClose={() => setAboutOpen(false)} />}
+        {brandingOpen && <BrandingDialog onClose={() => setBrandingOpen(false)} />}
         {appearanceOpen && <AppearanceDialog onClose={() => setAppearanceOpen(false)} />}
         {outputsOpen && <OutputsDialog outputs={outputs} onClose={() => setOutputsOpen(false)} />}
         <Toasts />

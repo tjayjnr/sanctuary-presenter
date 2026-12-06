@@ -10,6 +10,7 @@ import { MediaPanel } from './MediaPanel';
 import { ThemesPanel } from './ThemesPanel';
 import { MusicPanel } from './MusicPanel';
 import { TriviaPanel } from './TriviaPanel';
+import { DesignsPanel } from './designer/DesignsPanel';
 import { SlideGrid } from './SlideGrid';
 import { Bin } from './Bin';
 import { DEFAULT_SIZES, startDrag, usePanelSizes } from './layout';
@@ -78,7 +79,7 @@ export interface Ctl {
 const CtlContext = createContext<Ctl>(null!);
 export const useCtl = () => useContext(CtlContext);
 
-type Tab = 'service' | 'songs' | 'bible' | 'media' | 'music' | 'trivia' | 'themes';
+type Tab = 'service' | 'songs' | 'bible' | 'media' | 'music' | 'trivia' | 'design' | 'themes';
 
 export function ControlApp() {
   const lib = useLib();
@@ -351,6 +352,7 @@ export function ControlApp() {
     { id: 'media', label: 'Media', icon: 'image', key: '' },
     { id: 'music', label: 'Music', icon: 'headphones', key: '' },
     { id: 'trivia', label: 'Trivia', icon: 'help', key: '' },
+    { id: 'design', label: 'Design', icon: 'wand', key: '' },
     { id: 'themes', label: 'Themes', icon: 'palette', key: '' },
   ];
 
@@ -436,6 +438,7 @@ export function ControlApp() {
               {tab === 'media' && <MediaPanel />}
               {tab === 'music' && <MusicPanel />}
               {tab === 'trivia' && <TriviaPanel />}
+              {tab === 'design' && <DesignsPanel />}
               {tab === 'themes' && <ThemesPanel />}
             </div>
           </aside>

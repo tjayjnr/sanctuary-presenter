@@ -249,6 +249,60 @@ export interface Library {
   trivia?: TriviaQuestion[];
   /** Which bundled hymnal has been merged into the song library. */
   hymnalVersion?: number;
+  /** Fliers and graphics made in the designer. */
+  designs?: Design[];
+}
+
+export interface DesignLayerBase {
+  id: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  rotate?: number;
+  opacity?: number;
+  hidden?: boolean;
+  locked?: boolean;
+}
+export interface DesignText extends DesignLayerBase {
+  kind: 'text';
+  text: string;
+  font: string;
+  size: number;
+  weight: number;
+  color: string;
+  align: 'left' | 'center' | 'right';
+  italic?: boolean;
+  uppercase?: boolean;
+  spacing?: number;
+  lineHeight?: number;
+  shadow?: boolean;
+}
+export interface DesignImage extends DesignLayerBase {
+  kind: 'image';
+  /** A media id, or 'logo' for the church logo. */
+  src: string;
+  fit: 'cover' | 'contain';
+  radius?: number;
+}
+export interface DesignShape extends DesignLayerBase {
+  kind: 'shape';
+  shape: 'rect' | 'ellipse' | 'line';
+  fill: string;
+  stroke?: string;
+  strokeWidth?: number;
+  radius?: number;
+}
+export type DesignLayer = DesignText | DesignImage | DesignShape;
+
+export interface Design {
+  id: string;
+  name: string;
+  w: number;
+  h: number;
+  bg: { type: 'color' | 'gradient' | 'image'; colors: string[]; angle?: number; mediaId?: string; dim?: number };
+  layers: DesignLayer[];
+  updated: number;
 }
 
 export interface TimerState {

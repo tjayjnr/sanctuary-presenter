@@ -203,6 +203,34 @@ ipcMain.handle('files:saveText', async (_e, { defaultName, text }) => {
   return true;
 });
 
+// ---- Online Bible library ----
+const BIBLE_HOSTS = ['bible.helloao.org'];
+const biblesDir = () => path.join(dataDir(), 'bibles');
+const safeId = (id) => String(id).replace(/[^a-zA-Z0-9_.-]/g, '_');
+ipcMain.handle('net:getText', async (_e, url) => {
+  const u = new URL(url);
+  if (u.protocol !== 'https:' || !BIBLE_HOSTS.includes(u.hostname)) throw new Error('Host not allowed');
+  const r = await net.fetch(url);
+  if (!r.ok) throw new Error(`Download failed (${r.status})`);
+  return r.text();
+});
+ipcMain.handle('bible:save', async (_e, id, json) => {
+  await fs.promises.mkdir(biblesDir(), { recursive: true });
+  await fs.promises.writeFile(path.join(biblesDir(), safeId(id) + '.json'), json);
+  return true;
+});
+ipcMain.handle('bible:load', async (_e, id) => {
+  try {
+    return await fs.promises.readFile(path.join(biblesDir(), safeId(id) + '.json'), 'utf8');
+  } catch {
+    return null;
+  }
+});
+ipcMain.handle('bible:delete', async (_e, id) => {
+  await fs.promises.rm(path.join(biblesDir(), safeId(id) + '.json'), { force: true });
+  return true;
+});
+
 ipcMain.handle('app:version', () => app.getVersion());
 ipcMain.handle('update:status', () => updateState);
 ipcMain.handle('update:check', async () => {

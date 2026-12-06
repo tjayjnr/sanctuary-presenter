@@ -9,7 +9,9 @@ export function itemTitle(item: ServiceItem, lib: Library): string {
     case 'song':
       return lib.songs.find((s) => s.id === item.songId)?.title ?? 'Missing song';
     case 'scripture':
-      return item.ref.verseEnd >= 999 ? `${BOOKS[item.ref.book].name} ${item.ref.chapter} (${item.version})` : `${formatRef(item.ref)} (${item.version})`;
+      return item.ref.verseEnd >= 999
+        ? `${BOOKS[item.ref.book].name} ${item.ref.chapter} (${versionLabel(item.version, lib)})`
+        : `${formatRef(item.ref)} (${versionLabel(item.version, lib)})`;
     case 'media':
       return lib.media.find((m) => m.id === item.mediaId)?.name ?? 'Missing media';
     case 'countdown':
@@ -19,6 +21,10 @@ export function itemTitle(item: ServiceItem, lib: Library): string {
     case 'header':
       return item.title;
   }
+}
+
+export function versionLabel(id: string, lib: Library) {
+  return lib.settings.installedBibles?.find((b) => b.id === id)?.short ?? id;
 }
 
 export function itemTheme(item: ServiceItem, lib: Library): Theme {
@@ -46,7 +52,7 @@ export function scriptureSlides(bible: BibleData, item: Extract<ServiceItem, { t
       id: `${item.id}-${first}`,
       kind: 'scripture',
       text: group.length > 1 ? group.map((v) => `${v.n} ${v.text}`).join(' ') : group[0].text,
-      reference: `${BOOKS[ref.book].name} ${ref.chapter}:${first}${last > first ? '-' + last : ''} ${item.version}`,
+      reference: `${BOOKS[ref.book].name} ${ref.chapter}:${first}${last > first ? '-' + last : ''} ${bible.short ?? item.version}`,
       label: `Verse ${first}${last > first ? '-' + last : ''}`,
     });
   }

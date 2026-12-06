@@ -111,11 +111,22 @@ export interface OutputConfig {
   lowerThird: boolean;
 }
 
+export interface InstalledBible {
+  id: string; // internal id, e.g. "ao-BSB"
+  short: string; // shown in references, e.g. "BSB"
+  name: string;
+  language: string;
+  license: string;
+  licenseUrl?: string;
+  books: number;
+}
+
 export interface Settings {
   outputs: OutputConfig[];
   songThemeId: string;
   scriptureThemeId: string;
   bibleVersion: string;
+  installedBibles: InstalledBible[];
   versesPerSlide: number;
   clickGoesLive: boolean;
   showSongFooter: boolean;
@@ -133,6 +144,8 @@ export interface Library {
   currentServiceId: string;
   media: MediaItem[];
   settings: Settings;
+  /** Which bundled hymnal has been merged into the song library. */
+  hymnalVersion?: number;
 }
 
 export interface TimerState {
@@ -192,6 +205,10 @@ declare global {
       listOpenOutputs(): Promise<string[]>;
       onScreensChanged(cb: (s: ScreenInfo[]) => void): () => void;
       onOutputClosed(cb: (id: string) => void): () => void;
+      getText(url: string): Promise<string>;
+      saveBible(id: string, json: string): Promise<boolean>;
+      loadBible(id: string): Promise<string | null>;
+      deleteBible(id: string): Promise<boolean>;
       appVersion(): Promise<string>;
       updateStatus(): Promise<UpdateStatus>;
       checkForUpdates(): Promise<UpdateStatus>;

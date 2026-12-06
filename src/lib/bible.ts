@@ -1,4 +1,5 @@
 import type { BibleRef } from '../types';
+import { BIBLE_STORE, getFile } from './webmedia';
 
 export interface BookInfo {
   name: string;
@@ -84,16 +85,18 @@ export const BOOKS: BookInfo[] = [
   B('Revelation', 'Rev', ['rev', 're', 'revelations', 'revelation of john', 'apocalypse']),
 ];
 
-export type BibleData = { id: string; name: string; books: string[][][] };
+export type BibleData = { id: string; name: string; short?: string; books: string[][][] };
 
 const cache = new Map<string, Promise<BibleData>>();
 
 export function loadBible(id: string): Promise<BibleData> {
   if (!cache.has(id)) {
-    const p = fetch(`${import.meta.env.BASE_URL}bibles/${id}.json`).then((r) => {
-      if (!r.ok) throw new Error(`Could not load Bible ${id}`);
-      return r.json();
-    });
+    const p = id.startsWith('ao-')
+      ? loadInstalled(id)
+      : fetch(`${import.meta.env.BASE_URL}bibles/${id}.json`).then((r) => {
+          if (!r.ok) throw new Error(`Could not load Bible ${id}`);
+          return r.json();
+        });
     p.catch(() => cache.delete(id));
     cache.set(id, p);
   }
@@ -142,4 +145,15 @@ export function searchBible(bible: BibleData, query: string, limit = 200) {
     ),
   );
   return results;
+}
+
+/** Bibles downloaded from the online library are stored on this computer (desktop) or in the browser (web). */
+async function loadInstalled(id: string): Promise<BibleData> {
+  const text = window.sp ? await window.sp.loadBible(id) : await getFile<string>(id, BIBLE_STORE);
+  if (!text) throw new Error(`${id} is not downloaded`);
+  return JSON.parse(text);
+}
+
+export function forgetBible(id: string) {
+  cache.delete(id);
 }

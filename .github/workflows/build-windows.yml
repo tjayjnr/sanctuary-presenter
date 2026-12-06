@@ -1,12 +1,13 @@
 name: Build Windows app
 
-# Manual run: builds the installer as a downloadable artifact.
-# Push a version tag (e.g. v0.2.0): builds and publishes a GitHub Release,
-# which installed copies of the app pick up through "Check for updates".
+# Builds the Windows installer.
+# When package.json has a version that has no GitHub Release yet (on a push to main or a
+# manual run), it publishes that release. Installed apps pick it up via "Check for updates".
 on:
   workflow_dispatch:
   push:
-    tags: ['v*']
+    branches: [main]
+    paths: ['package.json']
 
 permissions:
   contents: write
@@ -20,17 +21,37 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - name: Is this version already released?
+        id: ver
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          v=$(node -p "require('./package.json').version")
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          # A release without latest.yml is a leftover from a failed run: remove it and publish again.
+          if gh release view "v$v" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' 2>/dev/null | grep -q '^latest.yml$'; then
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            gh release delete "v$v" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag 2>/dev/null || true
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
       - run: npm ci
       - run: npm test
       - run: npm run build
       - name: Build installer
-        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
         run: npx electron-builder --win nsis --x64 --publish never
-      - name: Build and publish release
-        if: ${{ startsWith(github.ref, 'refs/tags/v') }}
-        run: npx electron-builder --win nsis --x64 --publish always
+      - name: Publish release v${{ steps.ver.outputs.version }}
+        if: steps.ver.outputs.publish == 'true'
+        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          v=${{ steps.ver.outputs.version }}
+          ls release
+          gh release create "v$v" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Sanctuary Presenter $v" \
+            --notes "Download **Sanctuary-Presenter-Setup-$v.exe** below and run it. Installed copies update themselves (✦ menu → Check for updates)." \
+            release/*.exe release/*.blockmap release/latest.yml
       - uses: actions/upload-artifact@v4
         with:
           name: Sanctuary-Presenter-Windows

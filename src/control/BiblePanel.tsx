@@ -7,6 +7,7 @@ import { Icon } from '../components/Icon';
 import { toast } from '../components/Toast';
 import { useCtl } from './ControlApp';
 import { uid } from '../lib/util';
+import { BibleLibraryDialog } from './BibleLibraryDialog';
 
 type Mode = 'browse' | 'search' | 'detect';
 
@@ -32,6 +33,7 @@ export function BiblePanel() {
   const bible = useBible(version);
   const [versions, setVersions] = useState<{ id: string; name: string }[]>([]);
   const [mode, setMode] = useState<Mode>('browse');
+  const [libOpen, setLibOpen] = useState(false);
   useEffect(() => {
     loadManifest().then(setVersions);
   }, []);
@@ -64,12 +66,26 @@ export function BiblePanel() {
           onChange={(e) => update((d) => void (d.settings.bibleVersion = e.target.value))}
           aria-label="Bible version"
         >
-          {versions.map((v) => (
-            <option key={v.id} value={v.id}>
-              {v.id} · {v.name}
-            </option>
-          ))}
+          <optgroup label="Built in">
+            {versions.map((v) => (
+              <option key={v.id} value={v.id}>
+                {v.id} · {v.name}
+              </option>
+            ))}
+          </optgroup>
+          {lib.settings.installedBibles.length > 0 && (
+            <optgroup label="Downloaded">
+              {lib.settings.installedBibles.map((v) => (
+                <option key={v.id} value={v.id}>
+                  {v.short} · {v.name}
+                </option>
+              ))}
+            </optgroup>
+          )}
         </select>
+        <button className="icon-btn" title="More Bible versions (1,500+ to download)" onClick={() => setLibOpen(true)}>
+          <Icon name="plus" />
+        </button>
         <select
           value={lib.settings.versesPerSlide}
           title="Verses per slide"
@@ -93,6 +109,7 @@ export function BiblePanel() {
       {bible && mode === 'browse' && <Browse bible={bible} onShow={show} onAdd={addRange} />}
       {bible && mode === 'search' && <Search bible={bible} onShow={show} />}
       {bible && mode === 'detect' && <Detect bible={bible} onShow={show} onAdd={addRange} />}
+      {libOpen && <BibleLibraryDialog onClose={() => setLibOpen(false)} />}
     </div>
   );
 }

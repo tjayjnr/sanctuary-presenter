@@ -6,7 +6,8 @@ import { Modal } from '../components/Modal';
 import { SlideView } from '../components/SlideView';
 import { toast } from '../components/Toast';
 import { useCtl } from './ControlApp';
-import { importSongText, songSlides, parseSections } from '../lib/songs';
+import { songSlides, parseSections } from '../lib/songs';
+import { parseSongFile } from '../lib/songImport';
 import { allThemes, resolveTheme } from '../lib/themes';
 import { uid } from '../lib/util';
 
@@ -27,7 +28,7 @@ export function SongsPanel() {
   const asItem = (song: Song): ServiceItem => ({ id: `lib-${song.id}`, type: 'song', songId: song.id });
 
   const importFiles = async (files: { name: string; text: string }[]) => {
-    const imported = files.map((f) => importSongText(f.name, f.text)).filter((s) => s.text.trim());
+    const imported = files.map((f) => parseSongFile(f.name, f.text)).filter((s): s is Song => !!s && !!s.text.trim());
     if (!imported.length) return toast('No lyrics found in those files', 'error');
     update((d) => void d.songs.push(...imported));
     toast(`Imported ${imported.length} song${imported.length > 1 ? 's' : ''}`);
@@ -75,9 +76,9 @@ export function SongsPanel() {
         </button>
         <button
           className="btn sm"
-          title="Import .txt lyric files, such as CCLI SongSelect downloads"
+          title="Import song files: CCLI SongSelect .txt, OpenLyrics .xml (OpenLP and others), OpenSong"
           onClick={async () => {
-            if (window.sp) importFiles(await window.sp.openTextFiles({ title: 'Import lyric files', filters: [{ name: 'Lyrics', extensions: ['txt'] }] }));
+            if (window.sp) importFiles(await window.sp.openTextFiles({ title: 'Import lyric files', filters: [{ name: 'Song files (SongSelect .txt, OpenLyrics .xml, OpenSong)', extensions: ['txt', 'xml', '*'] }] }));
             else fileRef.current?.click();
           }}
         >
@@ -86,7 +87,7 @@ export function SongsPanel() {
         <input
           ref={fileRef}
           type="file"
-          accept=".txt"
+          accept=".txt,.xml,text/plain,application/xml"
           multiple
           hidden
           onChange={async (e) => {

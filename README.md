@@ -15,6 +15,14 @@ Church presentation software for Windows (Mac later): song lyrics, offline Bible
 
 For development with hot reload: `npm run dev`. Tests: `npm test`.
 
+## Website version
+
+https://tjayjnr.github.io/sanctuary-presenter/ runs the same app in Chrome or Edge. It is rebuilt on every push to `main`. Data stays in that browser.
+
+## Updates
+
+The desktop app checks for updates on start-up (✦ menu → Check for updates). To publish an update: bump `version` in package.json and push to `main`. The **Build Windows app** workflow publishes a GitHub Release for that version that installed apps download in the background and install on restart.
+
 ## Using it
 
 | Action | How |
@@ -26,8 +34,8 @@ For development with hot reload: `npm run dev`. Tests: `npm test`.
 | Quick scripture | Type `jn 3:16` in the top bar, Enter = preview, Shift+Enter = live |
 | Projector & stage display | **Screens** button → pick a screen for each output → On |
 
-- **Songs:** write lyrics with `[Verse 1]`, `[Chorus]`, `[Bridge]` headings. A blank line starts a new slide. Long sections split automatically. Set the order with `V1 C V2 C B C`. CCLI SongSelect `.txt` files import directly.
-- **Bible:** KJV, NHEB, ASV, Webster, YLT and BBE (all public domain) are built in and work offline. Browse, word search, or **Detect verses** from typed or pasted sermon text (understands "first Corinthians thirteen verse four", "Romans 8 28", "now look at verse 10").
+- **Songs:** about 830 public-domain hymns are included. Write lyrics with `[Verse 1]`, `[Chorus]`, `[Bridge]` headings. A blank line starts a new slide. Long sections split automatically. Set the order with `V1 C V2 C B C`. CCLI SongSelect `.txt`, OpenLyrics `.xml` (OpenLP and others) and OpenSong files import directly.
+- **Bible:** KJV, NHEB, ASV, Webster, YLT and BBE are built in. Click **+** in the Bible tab to download any of 1,500+ free translations in 1,100+ languages (from the Free Use Bible API); downloads work offline. Browse, word search, or **Detect verses** from typed or pasted sermon text (understands "first Corinthians thirteen verse four", "Romans 8 28", "now look at verse 10").
 - **Themes:** 13 built-in themes including motion backgrounds. Duplicate any theme to customise fonts, colours, backgrounds (colour, gradient, motion, picture, video), text boxes, lower thirds and the scripture reference style.
 - **Outputs:** any number of audience screens, plus stage displays showing current and next slide, clock, countdown, notes and messages. Audience outputs can be set to a green-screen lower third for livestream keying.
 - **Media:** pictures, fliers and videos show full screen; music files play from the operator PC.

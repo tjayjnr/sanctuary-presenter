@@ -11,6 +11,8 @@ import { ThemesPanel } from './ThemesPanel';
 import { MusicPanel } from './MusicPanel';
 import { TriviaPanel } from './TriviaPanel';
 import { DesignsPanel } from './designer/DesignsPanel';
+import { PlanPanel } from './planner/PlanPanel';
+import { usePlanReminders } from './planner/Planner';
 import { SlideGrid } from './SlideGrid';
 import { Bin } from './Bin';
 import { DEFAULT_SIZES, startDrag, usePanelSizes } from './layout';
@@ -79,7 +81,7 @@ export interface Ctl {
 const CtlContext = createContext<Ctl>(null!);
 export const useCtl = () => useContext(CtlContext);
 
-type Tab = 'service' | 'songs' | 'bible' | 'media' | 'music' | 'trivia' | 'design' | 'themes';
+type Tab = 'service' | 'songs' | 'bible' | 'media' | 'music' | 'plan' | 'trivia' | 'design' | 'themes';
 
 export function ControlApp() {
   const lib = useLib();
@@ -103,6 +105,7 @@ export function ControlApp() {
   const [aiOpen, setAiOpen] = useState(false);
   const updates = useUpdates();
   const { sizes, set: setSize } = usePanelSizes();
+  usePlanReminders();
   const outputs = useOutputs();
   useAppearance(lib.settings.uiTheme, lib.settings.uiAccent);
 
@@ -350,6 +353,7 @@ export function ControlApp() {
     { id: 'songs', label: 'Songs', icon: 'music', key: 'F2' },
     { id: 'bible', label: 'Bible', icon: 'book', key: 'F3' },
     { id: 'media', label: 'Media', icon: 'image', key: '' },
+    { id: 'plan', label: 'Plan', icon: 'calendar', key: '' },
     { id: 'music', label: 'Music', icon: 'headphones', key: '' },
     { id: 'trivia', label: 'Trivia', icon: 'help', key: '' },
     { id: 'design', label: 'Design', icon: 'wand', key: '' },
@@ -439,6 +443,7 @@ export function ControlApp() {
               {tab === 'music' && <MusicPanel />}
               {tab === 'trivia' && <TriviaPanel />}
               {tab === 'design' && <DesignsPanel />}
+              {tab === 'plan' && <PlanPanel />}
               {tab === 'themes' && <ThemesPanel />}
             </div>
           </aside>

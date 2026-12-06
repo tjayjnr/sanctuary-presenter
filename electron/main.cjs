@@ -67,7 +67,7 @@ function createControlWindow() {
   });
   controlWin.loadURL(pageUrl('/control'));
   controlWin.webContents.setWindowOpenHandler(({ url }) => {
-    if (/^https?:/.test(url)) shell.openExternal(url);
+    if (/^(https?:|mailto:|sms:)/.test(url)) shell.openExternal(url);
     return { action: 'deny' };
   });
   controlWin.on('closed', () => {

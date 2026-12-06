@@ -190,6 +190,45 @@ export interface Service {
   items: ServiceItem[];
   /** The preacher's notes for this service; pages separated by a line with --- */
   sermon?: { title: string; speaker?: string; notes: string };
+  /** Start time, e.g. 10:00 */
+  time?: string;
+  /** Rehearsal or sound check, as yyyy-mm-ddThh:mm */
+  rehearsal?: string;
+  /** Who is serving in which role. */
+  team?: Assignment[];
+  /** Things to get done before the service. */
+  tasks?: PlanTask[];
+  /** Notes for the team (dress code, theme, special items). */
+  planNotes?: string;
+}
+
+export interface Person {
+  id: string;
+  name: string;
+  phone?: string;
+  email?: string;
+  roles: string[];
+}
+export interface Assignment {
+  id: string;
+  role: string;
+  personId: string;
+  status: 'asked' | 'confirmed' | 'declined';
+}
+export interface PlanTask {
+  id: string;
+  text: string;
+  /** yyyy-mm-ddThh:mm; a desktop reminder pops up at this time. */
+  due?: string;
+  personId?: string;
+  done: boolean;
+  notified?: boolean;
+}
+export interface Team {
+  people: Person[];
+  roles: string[];
+  /** Weekly nudge to plan the coming service. */
+  weekly?: { on: boolean; day: number; time: string; lastFired?: string };
 }
 
 export interface OutputConfig {
@@ -251,6 +290,8 @@ export interface Library {
   hymnalVersion?: number;
   /** Fliers and graphics made in the designer. */
   designs?: Design[];
+  /** Worship team, media team, ushers… for weekly planning. */
+  team?: Team;
 }
 
 export interface DesignLayerBase {

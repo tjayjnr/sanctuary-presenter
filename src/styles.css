@@ -764,3 +764,48 @@ code.copy { display: block; margin: 6px 0; padding: 6px 8px; border-radius: 6px;
 .dz-row input[type='number'] { width: 100%; }
 .dz-text { width: 100%; resize: vertical; margin-bottom: 8px; font: inherit; background: var(--bg3); color: var(--text); border: 1px solid var(--line2); border-radius: 6px; padding: 8px; box-sizing: border-box; }
 .design-missing { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: rgba(127,127,127,.25); color: #fff; font: 600 24px Inter, sans-serif; }
+
+/* ---------- Planning ---------- */
+.planner-body { flex: 1; display: grid; grid-template-columns: 290px 1fr; min-height: 0; }
+.planner-main { overflow: auto; padding: 18px 22px; display: flex; flex-direction: column; gap: 14px; }
+.team-view { flex: 1; min-height: 0; }
+.plan-card { background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; max-width: 980px; width: 100%; box-sizing: border-box; }
+.plan-card h3 { margin: 0; font-size: 14px; }
+.plan-card textarea { width: 100%; box-sizing: border-box; }
+.plan-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.plan-head .grow { flex: 1; }
+.plan-row { display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left; background: var(--bg3); border: 1px solid var(--line); border-radius: 8px; padding: 8px; margin-bottom: 6px; color: var(--text); cursor: pointer; }
+.plan-row:hover { border-color: var(--line2); }
+.plan-row.active { border-color: var(--accent); background: var(--bg4); }
+.plan-date { display: flex; flex-direction: column; align-items: center; width: 40px; flex: none; font-size: 11px; color: var(--muted); text-transform: uppercase; }
+.plan-date b { font-size: 20px; color: var(--text); line-height: 1.1; }
+.plan-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.plan-info strong { font-size: 13px; }
+.plan-pills { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 3px; }
+.plan-pills .pill { font-size: 10.5px; padding: 1px 7px; border-radius: 10px; background: var(--bg4); color: var(--muted); }
+.plan-pills .pill.ok { background: rgba(47,191,113,.18); color: #3fcf7f; }
+.plan-pills .pill.bad { background: rgba(240,80,80,.18); color: #f06a6a; }
+.plan-table { width: 100%; border-collapse: collapse; }
+.plan-table td { padding: 4px 6px; border-top: 1px solid var(--line); }
+.plan-table select { width: 100%; }
+.plan-role { font-weight: 600; width: 160px; }
+.status-seg button.active.st-confirmed { background: #2fbf71; color: #fff; }
+.status-seg button.active.st-declined { background: #e05555; color: #fff; }
+.plan-people { display: flex; flex-direction: column; gap: 6px; }
+.plan-person { border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+.plan-person-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.plan-person-head .grow { flex: 1; }
+.plan-person a.btn { text-decoration: none; }
+.plan-msg { white-space: pre-wrap; font: 13px/1.45 Inter, sans-serif; background: var(--bg3); padding: 8px 10px; border-radius: 6px; margin: 8px 0 2px; }
+.plan-task { display: flex; gap: 8px; align-items: center; padding: 4px 0; border-top: 1px solid var(--line); }
+.plan-task-text { flex: 1; }
+.plan-task.done .plan-task-text { text-decoration: line-through; color: var(--muted); }
+.plan-mini-task { display: flex; flex-direction: column; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.team-person { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 6px; }
+.team-roles { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+.team-roles .chip { border: 1px solid var(--line2); background: var(--bg3); color: var(--muted); border-radius: 14px; padding: 3px 10px; font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+.team-roles .chip.on { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--text); border-color: var(--accent); }
+.chip-x { background: none; border: 0; color: inherit; cursor: pointer; padding: 0 0 0 2px; font-size: 14px; line-height: 1; }
+.btn.wide { width: 100%; justify-content: center; }
+.planner .seg button { white-space: nowrap; }
+.plan-person a.btn { color: var(--text); }

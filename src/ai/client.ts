@@ -27,6 +27,7 @@ declare global {
       keys(): Promise<KeyStatus>;
       setKey(provider: Provider, key: string): Promise<KeyStatus>;
       run(req: AIRequest): Promise<{ ok: true; text: string } | { ok: false; error: string }>;
+      call(req: { provider: Provider; body: Record<string, unknown> }): Promise<{ ok: true; data: unknown } | { ok: false; error: string }>;
       image(req: { model: string; prompt: string; size?: string }): Promise<{ ok: true; dataUrl: string } | { ok: false; error: string }>;
       saveImage(name: string, dataUrl: string): Promise<string>;
     };
@@ -258,6 +259,36 @@ export async function generateImage(prompt: string, size = '1536x1024'): Promise
     return `data:image/png;base64,${b64}`;
   } catch (e) {
     if (e instanceof AIError) throw e;
+    throw new AIError(String((e as Error).message || e).split('\n')[0]);
+  }
+}
+
+/** One raw agent step (Claude Messages API or OpenAI Responses API). Tools run in the control window. */
+export async function callAgentStep<T>(provider: Provider, body: Record<string, unknown>): Promise<T> {
+  if (window.spAI) {
+    const r = await window.spAI.call({ provider, body });
+    if (!r.ok) throw new AIError(r.error);
+    return r.data as T;
+  }
+  const key = webKeys()[provider];
+  if (!key) throw new AIError(provider === 'openai' ? 'No OpenAI key saved. Add one in AI settings.' : 'No Claude key saved. Add one in AI settings.');
+  try {
+    if (provider === 'openai') {
+      const { default: OpenAI } = await import('openai');
+      const client = new OpenAI({ apiKey: key, dangerouslyAllowBrowser: true });
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      return (await client.responses.create({ ...(body as any), stream: false })) as T;
+    }
+    const { default: Anthropic } = await import('@anthropic-ai/sdk');
+    const client = new Anthropic({ apiKey: key, dangerouslyAllowBrowser: true });
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return (await client.beta.messages.create({ ...(body as any), stream: false, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' })) as T;
+  } catch (e) {
+    const status = (e as { status?: number }).status;
+    if (status === 401) throw new AIError('The API key was rejected. Check it in AI settings.');
+    if (status === 404) throw new AIError('That model was not found. Pick another model in AI settings.');
+    if (status === 429) throw new AIError('Rate limit or credit limit reached. Wait a moment, or check your account billing.');
+    if (status && status >= 500) throw new AIError('The AI service is busy right now. Try again in a moment.');
     throw new AIError(String((e as Error).message || e).split('\n')[0]);
   }
 }

@@ -7,7 +7,7 @@ import { getLib, update, useLib } from '../lib/store';
 import { uid } from '../lib/util';
 import { parseSections } from '../lib/songs';
 import { formatRef, getVerses, loadBible, validateRef, BOOKS } from '../lib/bible';
-import { putFile } from '../lib/webmedia';
+import { saveImageToMedia } from './media';
 import { resolveTheme } from '../lib/themes';
 import { useCtl } from '../control/ControlApp';
 import { SongEditor } from '../control/SongsPanel';
@@ -537,18 +537,13 @@ function FlierTool({ r }: { r: Runner }) {
 
   const save = async (addToService: boolean) => {
     if (!png || !spec) return;
-    const name = `${spec.headline} flier`;
-    const id = uid('med_');
-    let url: string;
-    if (window.spAI) url = await window.spAI.saveImage(name, png);
-    else {
-      const blob = await (await fetch(png)).blob();
-      await putFile(id, blob).catch(() => toast('Could not store the flier in the browser', 'error'));
-      url = URL.createObjectURL(blob);
+    try {
+      const id = await saveImageToMedia(`${spec.headline} flier`, png);
+      if (addToService) ctl.addToService({ id: uid('it_'), type: 'media', mediaId: id });
+      else toast('Saved to the Media tab');
+    } catch {
+      toast('Could not save the flier', 'error');
     }
-    update((d) => void d.media.push({ id, name, kind: 'image', url }));
-    if (addToService) ctl.addToService({ id: uid('it_'), type: 'media', mediaId: id });
-    else toast('Saved to the Media tab');
   };
 
   const set = (p: Partial<FlierSpec>) => spec && setSpec({ ...spec, ...p });

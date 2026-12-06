@@ -22,7 +22,7 @@ import { parseReference } from '../lib/refparser';
 import { useAppearance } from '../lib/appearance';
 import { AppearanceDialog } from './AppearanceDialog';
 import { AboutDialog, useUpdates } from './AboutDialog';
-import { AssistantDialog } from '../ai/AssistantDialog';
+import { AgentPanel } from '../ai/agent/AgentPanel';
 import { BrandingDialog, useBranding } from './BrandingDialog';
 
 export interface Deck {
@@ -36,7 +36,7 @@ export interface Deck {
   red: boolean;
 }
 
-interface Ctl {
+export interface Ctl {
   selected: { item: ServiceItem; inService: boolean } | null;
   select(item: ServiceItem, inService: boolean): void;
   preview: Deck | null;
@@ -373,7 +373,7 @@ export function ControlApp() {
               <input type="checkbox" checked={lib.settings.clickGoesLive} onChange={(e) => update((d) => void (d.settings.clickGoesLive = e.target.checked))} />
               <span>Click live</span>
             </label>
-            <button className="tool" onClick={() => setAiOpen(true)} title="AI assistant: slides, lyrics, sermons, scripture, fliers and themes (Ctrl+K)">
+            <button className={`tool ${aiOpen ? 'active' : ''}`} onClick={() => setAiOpen((o) => !o)} title="AI assistant panel: ask it to build services, add songs and scripture, make slides, themes and fliers (Ctrl+K)">
               <Icon name="wand" size={19} />
               <span>Assistant</span>
             </button>
@@ -387,7 +387,7 @@ export function ControlApp() {
             </button>
           </div>
         </header>
-        <div className="main" style={{ ['--left-w' as string]: `${sizes.left}px`, ['--right-w' as string]: `${sizes.right}px` }}>
+        <div className={`main ${aiOpen ? 'with-agent' : ''}`} style={{ ['--left-w' as string]: `${sizes.left}px`, ['--right-w' as string]: `${sizes.right}px` }}>
           <aside className="sidebar">
             <div className="sidebar-title">{tabs.find((t) => t.id === tab)?.label}</div>
             <div className="sidebar-body">
@@ -420,8 +420,8 @@ export function ControlApp() {
             <Monitors />
             <TimerPanel />
           </aside>
+          {aiOpen && <AgentPanel onClose={() => setAiOpen(false)} />}
         </div>
-        {aiOpen && <AssistantDialog onClose={() => setAiOpen(false)} />}
         {aboutOpen && <AboutDialog updates={updates} onClose={() => setAboutOpen(false)} />}
         {brandingOpen && <BrandingDialog onClose={() => setBrandingOpen(false)} />}
         {appearanceOpen && <AppearanceDialog onClose={() => setAppearanceOpen(false)} />}

@@ -15,6 +15,8 @@ import { OutputsDialog, useOutputs } from './OutputsDialog';
 import { Icon } from '../components/Icon';
 import { Toasts, toast } from '../components/Toast';
 import { parseReference } from '../lib/refparser';
+import { useAppearance } from '../lib/appearance';
+import { AppearanceDialog } from './AppearanceDialog';
 
 export interface Deck {
   item: ServiceItem;
@@ -64,7 +66,9 @@ export function ControlApp() {
   const [stageMessage, setStageMessage] = useState('');
   const [video, setVideo] = useState<LiveState['video']>({ playing: true, seq: 0 });
   const [outputsOpen, setOutputsOpen] = useState(false);
+  const [appearanceOpen, setAppearanceOpen] = useState(false);
   const outputs = useOutputs();
+  useAppearance(lib.settings.uiTheme, lib.settings.uiAccent);
 
   const makeDeck = useCallback(async (item: ServiceItem, index: number, inService: boolean): Promise<Deck | null> => {
     const l = getLib();
@@ -270,6 +274,9 @@ export function ControlApp() {
               <input type="checkbox" checked={lib.settings.clickGoesLive} onChange={(e) => update((d) => void (d.settings.clickGoesLive = e.target.checked))} />
               <span>Click goes live</span>
             </label>
+            <button className="icon-btn" onClick={() => setAppearanceOpen(true)} title="Appearance: dark, light, system and more">
+              <Icon name="palette" />
+            </button>
             <button className={`btn ${activeOutputs ? 'btn-live' : 'btn-primary'}`} onClick={() => setOutputsOpen(true)}>
               <Icon name="monitor" /> {activeOutputs ? `${activeOutputs} screen${activeOutputs > 1 ? 's' : ''} on` : 'Screens'}
             </button>
@@ -301,6 +308,7 @@ export function ControlApp() {
             <TimerPanel />
           </aside>
         </div>
+        {appearanceOpen && <AppearanceDialog onClose={() => setAppearanceOpen(false)} />}
         {outputsOpen && <OutputsDialog outputs={outputs} onClose={() => setOutputsOpen(false)} />}
         <Toasts />
       </div>

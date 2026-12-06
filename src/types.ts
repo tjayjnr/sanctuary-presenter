@@ -119,6 +119,10 @@ export interface Settings {
   versesPerSlide: number;
   clickGoesLive: boolean;
   showSongFooter: boolean;
+  /** Operator window colour theme: 'system' follows Windows light/dark. */
+  uiTheme: string;
+  /** Optional accent colour override for the operator window ('' = theme default). */
+  uiAccent: string;
 }
 
 export interface Library {

@@ -141,6 +141,8 @@ Filled with His goodness, lost in His love.`, 'V1 C V2 C V3 C'),
       versesPerSlide: 1,
       clickGoesLive: false,
       showSongFooter: true,
+      uiTheme: 'system',
+      uiAccent: '',
     },
   };
 }

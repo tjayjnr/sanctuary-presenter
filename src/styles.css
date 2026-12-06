@@ -436,3 +436,10 @@ h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .9px; color: va
 .progress { height: 8px; border-radius: 4px; background: var(--bg4); overflow: hidden; margin: 6px 0 10px; }
 .progress > div { height: 100%; background: var(--accent); transition: width .3s; }
 .update-pill { animation: fade .3s; }
+.bl-list { display: flex; flex-direction: column; gap: 4px; }
+.bl-list.tall { max-height: 46vh; overflow-y: auto; padding-right: 4px; }
+.bl-row { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg3); }
+.bl-short { min-width: 74px; font-weight: 700; color: var(--gold); font-size: 12.5px; }
+.lic { color: var(--accent2); text-decoration: none; }
+.lic.pd { color: var(--ok); }
+.lic.check { color: var(--gold); }

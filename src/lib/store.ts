@@ -3,6 +3,7 @@ import { useSyncExternalStore } from 'react';
 import type { Library } from '../types';
 import { seedLibrary } from './seed';
 import { getFile } from './webmedia';
+import { uid } from './util';
 
 let state: Library | null = null;
 const listeners = new Set<() => void>();
@@ -20,6 +21,7 @@ export async function initStore(): Promise<Library> {
   state = loaded && loaded.version === 1 ? { ...seed, ...loaded, settings: { ...seed.settings, ...loaded.settings } } : seed;
   if (!state.services.length) state.services = seed.services;
   if (!state.services.some((s) => s.id === state!.currentServiceId)) state.currentServiceId = state.services[0].id;
+  await mergeHymnal(state);
   if (!loaded) persist();
   if (!window.sp) {
     // Web version: media live in IndexedDB; give each one a fresh blob URL for this session.
@@ -29,6 +31,26 @@ export async function initStore(): Promise<Library> {
     }
   }
   return state;
+}
+
+const HYMNAL_VERSION = 1;
+/** Adds the bundled public-domain hymnal to the library once (skipping titles the church already has). */
+async function mergeHymnal(lib: Library) {
+  if ((lib.hymnalVersion ?? 0) >= HYMNAL_VERSION) return;
+  try {
+    const r = await fetch(`${import.meta.env.BASE_URL}songs/hymnal.json`);
+    const data = (await r.json()) as { songs: { title: string; author: string; ccli: string; text: string; arrangement: string }[] };
+    const key = (t: string) => t.toLowerCase().replace(/[^a-z]/g, '');
+    const have = new Set(lib.songs.map((s) => key(s.title)));
+    for (const h of data.songs) {
+      if (have.has(key(h.title))) continue;
+      lib.songs.push({ id: uid('song_'), title: h.title, author: h.author, copyright: 'Public Domain', ccli: h.ccli, key: '', text: h.text, arrangement: h.arrangement, linesPerSlide: 4, updatedAt: Date.now() });
+    }
+    lib.hymnalVersion = HYMNAL_VERSION;
+    persist();
+  } catch {
+    // Offline or missing file: try again next start.
+  }
 }
 
 function persist() {

@@ -215,6 +215,8 @@ export interface Settings {
   uiAccent: string;
   /** Bible book list order in the Bible tab. */
   bookOrder: 'canonical' | 'alpha';
+  /** API key for the ESV (api.esv.org), if the church has one. */
+  esvKey?: string;
   /** Show the words of Jesus in red by default. */
   redLetter: boolean;
   branding: Branding;
@@ -296,7 +298,7 @@ declare global {
       listOpenOutputs(): Promise<string[]>;
       onScreensChanged(cb: (s: ScreenInfo[]) => void): () => void;
       onOutputClosed(cb: (id: string) => void): () => void;
-      getText(url: string): Promise<string>;
+      getText(url: string, token?: string): Promise<string>;
       saveBible(id: string, json: string): Promise<boolean>;
       loadBible(id: string): Promise<string | null>;
       deleteBible(id: string): Promise<boolean>;

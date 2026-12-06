@@ -207,10 +207,11 @@ ipcMain.handle('files:saveText', async (_e, { defaultName, text }) => {
 const BIBLE_HOSTS = ['bible.helloao.org'];
 const biblesDir = () => path.join(dataDir(), 'bibles');
 const safeId = (id) => String(id).replace(/[^a-zA-Z0-9_.-]/g, '_');
-ipcMain.handle('net:getText', async (_e, url) => {
+ipcMain.handle('net:getText', async (_e, url, token) => {
   const u = new URL(url);
-  if (u.protocol !== 'https:' || !BIBLE_HOSTS.includes(u.hostname)) throw new Error('Host not allowed');
-  const r = await net.fetch(url);
+  if (u.protocol !== 'https:' || ![...BIBLE_HOSTS, 'api.esv.org'].includes(u.hostname)) throw new Error('Host not allowed');
+  const r = await net.fetch(url, token && u.hostname === 'api.esv.org' ? { headers: { Authorization: `Token ${token}` } } : undefined);
+  if (r.status === 401 || r.status === 403) throw new Error('The ESV key was not accepted. Check it in the Bible tab.');
   if (!r.ok) throw new Error(`Download failed (${r.status})`);
   return r.text();
 });

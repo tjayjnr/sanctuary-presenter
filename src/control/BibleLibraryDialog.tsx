@@ -8,7 +8,7 @@ import { forgetBible } from '../lib/bible';
 
 const POPULAR = ['BSB', 'ENGWEBP', 'eng_lsv', 'eng_kjv', 'eng_asv', 'eng_net', 'engwmb', 'eng_ylt'];
 
-export function BibleLibraryDialog({ onClose }: { onClose: () => void }) {
+export function BibleLibraryDialog({ onClose, onEsv }: { onClose: () => void; onEsv?: () => void }) {
   const lib = useLib();
   const [catalog, setCatalog] = useState<CatalogEntry[] | null>(null);
   const [error, setError] = useState('');
@@ -73,8 +73,18 @@ export function BibleLibraryDialog({ onClose }: { onClose: () => void }) {
     <Modal title="Bible library" wide onClose={onClose}>
       <p className="muted" style={{ marginTop: 0 }}>
         Download any of {catalog ? catalog.length.toLocaleString() : '1,500+'} free Bible translations in {languages.length ? languages.length.toLocaleString() : '1,100+'} languages. Each
-        download works offline afterwards. Versions such as NIV, NKJV, ESV, NLT, NASB and AMP are copyrighted by their publishers and are not in this free library.
+        download works offline afterwards. Versions such as NIV, NKJV, NLT, NASB and AMP are copyrighted by their publishers and are not in this free library.
       </p>
+      {onEsv && (
+        <div className="esv-card">
+          <div>
+            <b>ESV</b> <span className="muted small">· English Standard Version · free key from Crossway for church use</span>
+          </div>
+          <button className="btn sm btn-primary" onClick={onEsv}>
+            {lib.settings.esvKey ? 'Change key' : 'Add ESV key'}
+          </button>
+        </div>
+      )}
       {lib.settings.installedBibles.length > 0 && (
         <>
           <h3>Downloaded</h3>

@@ -17,7 +17,7 @@ contextBridge.exposeInMainWorld('sp', {
     ipcRenderer.on('screens:changed', fn);
     return () => ipcRenderer.removeListener('screens:changed', fn);
   },
-  getText: (url) => ipcRenderer.invoke('net:getText', url),
+  getText: (url, token) => ipcRenderer.invoke('net:getText', url, token),
   saveBible: (id, json) => ipcRenderer.invoke('bible:save', id, json),
   loadBible: (id) => ipcRenderer.invoke('bible:load', id),
   deleteBible: (id) => ipcRenderer.invoke('bible:delete', id),

@@ -91,7 +91,9 @@ const cache = new Map<string, Promise<BibleData>>();
 
 export function loadBible(id: string): Promise<BibleData> {
   if (!cache.has(id)) {
-    const p = id.startsWith('ao-')
+    const p = id === 'ESV'
+      ? import('./esv').then((m) => m.esvBible())
+      : id.startsWith('ao-')
       ? loadInstalled(id)
       : fetch(`${import.meta.env.BASE_URL}bibles/${id}.json`).then((r) => {
           if (!r.ok) throw new Error(`Could not load Bible ${id}`);

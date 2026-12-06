@@ -5,6 +5,7 @@ import { BOOKS, formatRef, getVerses, loadBible, validateRef, type BibleData } f
 import { songSlides } from '../lib/songs';
 import { resolveTheme } from '../lib/themes';
 import { loadRedLetter, redRanges } from '../lib/scriptureData';
+import { ESV_ID, ensureEsvChapter } from '../lib/esv';
 
 export function itemTitle(item: ServiceItem, lib: Library): string {
   switch (item.type) {
@@ -164,6 +165,7 @@ function finish(item: ServiceItem, lib: Library, slides: Slide[]): Slide[] {
 
 export async function buildSlides(item: ServiceItem, lib: Library): Promise<Slide[]> {
   if (item.type === 'scripture' && item.ref.book >= 39) await loadRedLetter();
+  if (item.type === 'scripture' && item.version === ESV_ID) await ensureEsvChapter(lib.settings.esvKey ?? '', item.ref.book, item.ref.chapter);
   const slides = item.type === 'scripture' ? buildSlidesSync(item, lib, await loadBible(item.version)) : buildSlidesSync(item, lib);
   return finish(item, lib, slides);
 }

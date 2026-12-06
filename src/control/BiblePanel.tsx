@@ -10,6 +10,8 @@ import { uid } from '../lib/util';
 import { BibleLibraryDialog } from './BibleLibraryDialog';
 import { crossRefsFor, loadCrossRefs } from '../lib/scriptureData';
 import { searchStories } from '../lib/storySearch';
+import { ESV_ID, ensureEsvChapter } from '../lib/esv';
+import { Modal } from '../components/Modal';
 
 type Mode = 'browse' | 'search' | 'detect';
 
@@ -36,6 +38,7 @@ export function BiblePanel() {
   const [versions, setVersions] = useState<{ id: string; name: string }[]>([]);
   const [mode, setMode] = useState<Mode>('browse');
   const [libOpen, setLibOpen] = useState(false);
+  const [esvOpen, setEsvOpen] = useState(false);
   useEffect(() => {
     loadManifest().then(setVersions);
   }, []);
@@ -65,7 +68,11 @@ export function BiblePanel() {
         <select
           className="grow"
           value={version}
-          onChange={(e) => update((d) => void (d.settings.bibleVersion = e.target.value))}
+          onChange={(e) => {
+            const v = e.target.value;
+            if (v === 'ESV' && !lib.settings.esvKey) return setEsvOpen(true);
+            update((d) => void (d.settings.bibleVersion = v));
+          }}
           aria-label="Bible version"
         >
           <optgroup label="Built in">
@@ -74,6 +81,9 @@ export function BiblePanel() {
                 {v.id} · {v.name}
               </option>
             ))}
+          </optgroup>
+          <optgroup label="With your own key">
+            <option value="ESV">ESV · English Standard Version{lib.settings.esvKey ? '' : ' (add key)'}</option>
           </optgroup>
           {lib.settings.installedBibles.length > 0 && (
             <optgroup label="Downloaded">
@@ -111,7 +121,8 @@ export function BiblePanel() {
       {bible && mode === 'browse' && <Browse bible={bible} onShow={show} onAdd={addRange} />}
       {bible && mode === 'search' && <Search bible={bible} onShow={show} />}
       {bible && mode === 'detect' && <Detect bible={bible} onShow={show} onAdd={addRange} />}
-      {libOpen && <BibleLibraryDialog onClose={() => setLibOpen(false)} />}
+      {libOpen && <BibleLibraryDialog onClose={() => setLibOpen(false)} onEsv={() => (setLibOpen(false), setEsvOpen(true))} />}
+      {esvOpen && <EsvKeyDialog onClose={() => setEsvOpen(false)} />}
     </div>
   );
 }
@@ -142,6 +153,17 @@ function Browse({ bible, onShow, onAdd }: { bible: BibleData; onShow: (r: BibleR
     onShow(r, live);
   };
 
+  const esvKey = useLib().settings.esvKey ?? '';
+  const [, bump] = useState(0);
+  const [esvErr, setEsvErr] = useState('');
+  useEffect(() => {
+    if (bible.id !== ESV_ID || book === null || chapter === null) return;
+    setEsvErr('');
+    ensureEsvChapter(esvKey, book, chapter).then(
+      () => bump((x) => x + 1),
+      (e) => setEsvErr(String(e.message ?? e)),
+    );
+  }, [bible, book, chapter, esvKey]);
   const verses = book !== null && chapter !== null ? bible.books[book][chapter - 1] ?? [] : [];
   return (
     <>
@@ -253,6 +275,7 @@ function Browse({ bible, onShow, onAdd }: { bible: BibleData; onShow: (r: BibleR
                 <Icon name="right" size={14} />
               </button>
             </div>
+            {esvErr && <div className="music-err">{esvErr}</div>}
             {verses.map((t, i) => {
               const n = i + 1;
               const inRange = range && n >= range[0] && n <= range[1];
@@ -423,5 +446,64 @@ export function RelatedVerses({ bible, refFrom, onShow, onAdd }: { bible: BibleD
         </div>
       )}
     </div>
+  );
+}
+
+function EsvKeyDialog({ onClose }: { onClose: () => void }) {
+  const lib = useLib();
+  const [key, setKey] = useState(lib.settings.esvKey ?? '');
+  const [busy, setBusy] = useState(false);
+  const save = async () => {
+    const k = key.trim();
+    setBusy(true);
+    try {
+      if (k) await ensureEsvChapter(k, 42, 3);
+      update((d) => {
+        d.settings.esvKey = k || undefined;
+        if (k) d.settings.bibleVersion = ESV_ID;
+        else if (d.settings.bibleVersion === ESV_ID) d.settings.bibleVersion = 'KJV';
+      });
+      toast(k ? 'ESV is ready' : 'ESV key removed');
+      onClose();
+    } catch (e) {
+      toast(String((e as Error).message ?? e).replace(/^Error invoking remote method '[^']+': (Error: )?/, ''), 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Modal
+      title="ESV with your church's key"
+      onClose={onClose}
+      footer={
+        <>
+          <span className="grow" />
+          <button className="btn" onClick={onClose}>
+            Cancel
+          </button>
+          <button className="btn btn-primary" disabled={busy} onClick={save}>
+            {busy ? 'Checking…' : 'Save'}
+          </button>
+        </>
+      }
+    >
+      <ol className="steps">
+        <li>
+          Create a free account at{' '}
+          <a href="https://api.esv.org/account/create-application/" target="_blank" rel="noreferrer">
+            api.esv.org
+          </a>{' '}
+          and create an application (non-commercial, for your church).
+        </li>
+        <li>Copy the API key it gives you and paste it below.</li>
+      </ol>
+      <label className="field">
+        <span>ESV API key</span>
+        <input value={key} onChange={(e) => setKey(e.target.value)} placeholder="40 letters and numbers" spellCheck={false} />
+      </label>
+      <p className="muted small">
+        Passages are fetched from Crossway when you show them, so an internet connection is needed for ESV. Scripture quotations are from the ESV® Bible, copyright © 2001 by Crossway. NIV, NKJV, NLT, NASB, AMP, CSB and MSG need a licence from their publishers.
+      </p>
+    </Modal>
   );
 }

@@ -29,18 +29,29 @@ jobs:
         run: |
           v=$(node -p "require('./package.json').version")
           echo "version=$v" >> "$GITHUB_OUTPUT"
-          if gh release view "v$v" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then echo "publish=false" >> "$GITHUB_OUTPUT"; else echo "publish=true" >> "$GITHUB_OUTPUT"; fi
+          # A release without latest.yml is a leftover from a failed run: remove it and publish again.
+          if gh release view "v$v" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' 2>/dev/null | grep -q '^latest.yml$'; then
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            gh release delete "v$v" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag 2>/dev/null || true
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
       - run: npm ci
       - run: npm test
       - run: npm run build
       - name: Build installer
-        if: steps.ver.outputs.publish != 'true'
         run: npx electron-builder --win nsis --x64 --publish never
-      - name: Build and publish release v${{ steps.ver.outputs.version }}
+      - name: Publish release v${{ steps.ver.outputs.version }}
         if: steps.ver.outputs.publish == 'true'
-        run: npx electron-builder --win nsis --x64 --publish always
+        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          v=${{ steps.ver.outputs.version }}
+          ls release
+          gh release create "v$v" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Sanctuary Presenter $v" \
+            --notes "Download **Sanctuary-Presenter-Setup-$v.exe** below and run it. Installed copies update themselves (✦ menu → Check for updates)." \
+            release/*.exe release/*.blockmap release/latest.yml
       - uses: actions/upload-artifact@v4
         with:
           name: Sanctuary-Presenter-Windows

@@ -672,3 +672,7 @@ code.copy { display: block; margin: 6px 0; padding: 6px 8px; border-radius: 6px;
 
 .paste-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .paste-preview { margin: 0; height: 100%; min-height: 300px; max-height: 360px; overflow: auto; padding: 10px; border-radius: 8px; background: var(--input); border: 1px solid var(--line); white-space: pre-wrap; font: inherit; color: var(--muted); }
+
+.mic-level { width: 60px; height: 6px; border-radius: 3px; background: var(--bg4); overflow: hidden; }
+.mic-level span { display: block; height: 100%; background: var(--ok); transition: width .1s; }
+.detect-interim { color: var(--muted); font-style: italic; font-size: 12px; padding: 4px 2px 0; }

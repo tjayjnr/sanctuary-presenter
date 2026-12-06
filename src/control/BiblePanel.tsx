@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { listenSupported, startListening, type Listener } from '../lib/listen';
 import type { BibleRef, ServiceItem } from '../types';
 import { update, useLib } from '../lib/store';
 import { BOOKS, formatRef, loadBible, loadManifest, searchBible, validateRef, type BibleData } from '../lib/bible';
@@ -44,14 +45,14 @@ export function BiblePanel() {
   }, []);
 
   /** Show a chapter with the given verse selected (so the operator can step through the chapter). */
-  const show = (ref: BibleRef, live = false) => {
+  const show = (ref: BibleRef, live = false, previewOnly = false) => {
     if (!bible) return;
     const v = validateRef(bible, ref);
     if (!v) return toast(`${formatRef(ref)} is not in this Bible`, 'error');
     const item: ServiceItem = { id: `bible-${v.book}-${v.chapter}-${version}`, type: 'scripture', version, ref: { ...v, verseStart: 1, verseEnd: 999 } };
     const idx = Math.floor((v.verseStart - 1) / Math.max(1, lib.settings.versesPerSlide));
     ctl.select(item, false);
-    if (live || lib.settings.clickGoesLive) ctl.toLive(item, idx, false);
+    if (live || (lib.settings.clickGoesLive && !previewOnly)) ctl.toLive(item, idx, false);
     else ctl.toPreview(item, idx, false);
   };
 
@@ -347,8 +348,42 @@ function highlight(text: string, term: string) {
  * Verse detection. Phase 1: the operator (or a captioning tool) types/pastes what the preacher says,
  * and references are detected as they appear. Phase 2 feeds this from the microphone automatically.
  */
-function Detect({ bible, onShow, onAdd }: { bible: BibleData; onShow: (r: BibleRef, live?: boolean) => void; onAdd: (r: BibleRef) => void }) {
+function Detect({ bible, onShow, onAdd }: { bible: BibleData; onShow: (r: BibleRef, live?: boolean, previewOnly?: boolean) => void; onAdd: (r: BibleRef) => void }) {
   const [text, setText] = useState('');
+  const [listening, setListening] = useState(false);
+  const [interim, setInterim] = useState('');
+  const [listenErr, setListenErr] = useState('');
+  const [level, setLevel] = useState(0);
+  const [autoPreview, setAutoPreview] = useState(true);
+  const listener = useRef<Listener | null>(null);
+  useEffect(() => () => listener.current?.stop(), []);
+  const toggleListen = async () => {
+    if (listener.current) {
+      listener.current.stop();
+      listener.current = null;
+      setListening(false);
+      setInterim('');
+      setLevel(0);
+      return;
+    }
+    setListenErr('');
+    const mode = await listenSupported();
+    if (!mode)
+      return setListenErr(
+        window.spSpeech ? 'Listening uses your OpenAI key. Open Assistant and add an OpenAI key, then try again.' : 'Use Chrome or Edge for listening in the web version, or the Windows app.',
+      );
+    try {
+      listener.current = await startListening({
+        onText: (t) => setText((x) => (x + ' ' + t).slice(-4000).trimStart()),
+        onInterim: setInterim,
+        onError: setListenErr,
+        onLevel: setLevel,
+      });
+      setListening(true);
+    } catch (e) {
+      setListenErr(String((e as Error).message ?? e));
+    }
+  };
   const found = useMemo(() => {
     const seen = new Set<string>();
     return findReferences(text)
@@ -362,6 +397,16 @@ function Detect({ bible, onShow, onAdd }: { bible: BibleData; onShow: (r: BibleR
       })
       .reverse();
   }, [text, bible]);
+  // Auto-preview the newest reference heard (never sent live without the operator).
+  const lastKey = useRef('');
+  useEffect(() => {
+    const f = found[0];
+    if (!f || !autoPreview || !listening) return;
+    const k = formatRef(f.ref);
+    if (k === lastKey.current) return;
+    lastKey.current = k;
+    onShow(f.ref, false, true);
+  }, [found, autoPreview, listening, onShow]);
   return (
     <>
       <div className="detect-box">
@@ -372,13 +417,20 @@ function Detect({ bible, onShow, onAdd }: { bible: BibleData; onShow: (r: BibleR
           placeholder={'Type or paste what the preacher is saying.\nFor example: "turn with me to Romans chapter eight verse twenty eight"'}
         />
         <div className="detect-tools">
-          <button className="btn sm" disabled title="Live microphone listening arrives in phase 2">
-            <Icon name="mic" /> Listen (phase 2)
+          <button className={`btn sm ${listening ? 'btn-live' : ''}`} onClick={toggleListen} title="Listen to the preacher through a microphone and pick up Bible references">
+            <Icon name="mic" /> {listening ? 'Stop listening' : 'Listen'}
           </button>
+          {listening && <span className="mic-level"><span style={{ width: `${Math.min(100, level * 260)}%` }} /></span>}
+          <label className="check small" title="Put each newly heard verse in Preview automatically (never straight to the screen)">
+            <input type="checkbox" checked={autoPreview} onChange={(e) => setAutoPreview(e.target.checked)} /> Auto-preview
+          </label>
+          <span className="grow" />
           <button className="btn sm" onClick={() => setText('')}>
             Clear
           </button>
         </div>
+        {interim && <div className="detect-interim">{interim}</div>}
+        {listenErr && <div className="music-err" style={{ margin: '6px 0 0' }}>{listenErr}</div>}
       </div>
       <div className="list">
         <div className="group-label">Detected ({found.length}) · newest first</div>

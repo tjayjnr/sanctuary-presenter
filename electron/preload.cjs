@@ -52,3 +52,8 @@ contextBridge.exposeInMainWorld('spSpotify', {
   logout: () => ipcRenderer.invoke('spotify:logout'),
   api: (method, path, body) => ipcRenderer.invoke('spotify:api', method, path, body),
 });
+
+contextBridge.exposeInMainWorld('spSpeech', {
+  available: () => ipcRenderer.invoke('stt:available'),
+  transcribe: (bytes, mime, context) => ipcRenderer.invoke('stt:transcribe', bytes, mime, context),
+});

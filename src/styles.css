@@ -429,3 +429,10 @@ h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .9px; color: va
 .accent-row { display: flex; gap: 8px; flex-wrap: wrap; }
 .accent-dot { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--line2); cursor: pointer; display: grid; place-items: center; color: #fff; }
 .accent-dot.active { box-shadow: 0 0 0 3px var(--bg2), 0 0 0 5px var(--text); }
+.about { display: flex; gap: 14px; align-items: center; }
+.about .welcome-mark { margin: 0; width: 52px; height: 52px; font-size: 26px; color: #fff; }
+.about-name { font-size: 18px; font-weight: 700; }
+.error-text { color: var(--danger); }
+.progress { height: 8px; border-radius: 4px; background: var(--bg4); overflow: hidden; margin: 6px 0 10px; }
+.progress > div { height: 100%; background: var(--accent); transition: width .3s; }
+.update-pill { animation: fade .3s; }

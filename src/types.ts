@@ -168,7 +168,15 @@ export interface ScreenInfo {
   index: number;
 }
 
+export interface UpdateStatus {
+  state: 'idle' | 'checking' | 'none' | 'downloading' | 'ready' | 'error' | 'unavailable';
+  version?: string;
+  percent?: number;
+  message?: string;
+}
+
 declare global {
+  const __APP_VERSION__: string;
   interface Window {
     sp?: {
       isElectron: true;
@@ -184,6 +192,11 @@ declare global {
       listOpenOutputs(): Promise<string[]>;
       onScreensChanged(cb: (s: ScreenInfo[]) => void): () => void;
       onOutputClosed(cb: (id: string) => void): () => void;
+      appVersion(): Promise<string>;
+      updateStatus(): Promise<UpdateStatus>;
+      checkForUpdates(): Promise<UpdateStatus>;
+      installUpdate(): Promise<void>;
+      onUpdateStatus(cb: (s: UpdateStatus) => void): () => void;
     };
   }
 }

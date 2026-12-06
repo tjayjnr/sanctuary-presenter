@@ -2,6 +2,7 @@
 import { useSyncExternalStore } from 'react';
 import type { Library } from '../types';
 import { seedLibrary } from './seed';
+import { getFile } from './webmedia';
 
 let state: Library | null = null;
 const listeners = new Set<() => void>();
@@ -20,6 +21,13 @@ export async function initStore(): Promise<Library> {
   if (!state.services.length) state.services = seed.services;
   if (!state.services.some((s) => s.id === state!.currentServiceId)) state.currentServiceId = state.services[0].id;
   if (!loaded) persist();
+  if (!window.sp) {
+    // Web version: media live in IndexedDB; give each one a fresh blob URL for this session.
+    for (const m of state.media) {
+      const blob = await getFile(m.id).catch(() => null);
+      if (blob) m.url = URL.createObjectURL(blob);
+    }
+  }
   return state;
 }
 

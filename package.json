@@ -13,7 +13,8 @@
     "test": "vitest run",
     "prepare-bibles": "node scripts/prepare-bibles.mjs",
     "dist:win": "npm run build && electron-builder --win",
-    "dist:mac": "npm run build && electron-builder --mac"
+    "dist:mac": "npm run build && electron-builder --mac",
+    "web:build": "vite build"
   },
   "build": {
     "appId": "app.sanctuary.presenter",
@@ -44,7 +45,15 @@
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "artifactName": "Sanctuary-Presenter-Setup-${version}.exe"
-    }
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "tjayjnr",
+        "repo": "sanctuary-presenter",
+        "releaseType": "release"
+      }
+    ]
   },
   "devDependencies": {
     "@fontsource/bebas-neue": "^5.3.0",
@@ -67,5 +76,12 @@
     "vitest": "^5.1.2",
     "wait-on": "^9.5.1"
   },
-  "author": "Sanctuary Presenter"
+  "author": "Sanctuary Presenter",
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tjayjnr/sanctuary-presenter.git"
+  }
 }

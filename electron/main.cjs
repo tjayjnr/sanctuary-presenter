@@ -6,6 +6,35 @@ const fs = require('node:fs');
 const { pathToFileURL } = require('node:url');
 const crypto = require('node:crypto');
 
+// ---- Software updates (installed app only) ----
+// Updates download quietly in the background and are only installed when the operator clicks
+// "Restart to update" or closes the app, so an update never interrupts a service.
+let autoUpdater = null;
+try {
+  ({ autoUpdater } = require('electron-updater'));
+} catch {
+  autoUpdater = null;
+}
+let updateState = { state: 'idle' };
+function sendUpdate(s) {
+  updateState = { ...updateState, ...s };
+  controlWin?.webContents.send('update:status', updateState);
+}
+function setupUpdater() {
+  if (!autoUpdater || !app.isPackaged) return;
+  autoUpdater.autoDownload = true;
+  autoUpdater.autoInstallOnAppQuit = true;
+  autoUpdater.on('checking-for-update', () => sendUpdate({ state: 'checking', message: '' }));
+  autoUpdater.on('update-available', (i) => sendUpdate({ state: 'downloading', version: i.version, percent: 0 }));
+  autoUpdater.on('update-not-available', () => sendUpdate({ state: 'none' }));
+  autoUpdater.on('download-progress', (p) => sendUpdate({ state: 'downloading', percent: Math.round(p.percent) }));
+  autoUpdater.on('update-downloaded', (i) => sendUpdate({ state: 'ready', version: i.version }));
+  autoUpdater.on('error', (e) => sendUpdate({ state: 'error', message: String(e?.message || e).split('\n')[0] }));
+  // Check shortly after start-up, then every 6 hours.
+  setTimeout(() => autoUpdater.checkForUpdates().catch(() => {}), 8000);
+  setInterval(() => autoUpdater.checkForUpdates().catch(() => {}), 6 * 3600 * 1000);
+}
+
 const DEV_URL = process.env.VITE_DEV_SERVER_URL;
 const DIST = path.join(__dirname, '..', 'dist');
 
@@ -174,6 +203,23 @@ ipcMain.handle('files:saveText', async (_e, { defaultName, text }) => {
   return true;
 });
 
+ipcMain.handle('app:version', () => app.getVersion());
+ipcMain.handle('update:status', () => updateState);
+ipcMain.handle('update:check', async () => {
+  if (!app.isPackaged || !autoUpdater) {
+    sendUpdate({ state: 'unavailable', message: 'Updates work in the installed app, not in developer mode.' });
+    return updateState;
+  }
+  try {
+    await autoUpdater.checkForUpdates();
+  } catch (e) {
+    sendUpdate({ state: 'error', message: String(e?.message || e).split('\n')[0] });
+  }
+  return updateState;
+});
+ipcMain.handle('update:install', () => {
+  if (autoUpdater && updateState.state === 'ready') autoUpdater.quitAndInstall(false, true);
+});
 ipcMain.handle('screens:list', () => listScreens());
 ipcMain.handle('output:open', (_e, cfg) => openOutput(cfg));
 ipcMain.handle('output:close', (_e, id) => closeOutput(id));
@@ -195,6 +241,7 @@ app.whenReady().then(() => {
   });
 
   createControlWindow();
+  setupUpdater();
   const notify = () => controlWin?.webContents.send('screens:changed', listScreens());
   screen.on('display-added', notify);
   screen.on('display-removed', notify);

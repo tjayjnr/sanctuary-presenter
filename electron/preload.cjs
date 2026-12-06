@@ -17,6 +17,15 @@ contextBridge.exposeInMainWorld('sp', {
     ipcRenderer.on('screens:changed', fn);
     return () => ipcRenderer.removeListener('screens:changed', fn);
   },
+  appVersion: () => ipcRenderer.invoke('app:version'),
+  updateStatus: () => ipcRenderer.invoke('update:status'),
+  checkForUpdates: () => ipcRenderer.invoke('update:check'),
+  installUpdate: () => ipcRenderer.invoke('update:install'),
+  onUpdateStatus: (cb) => {
+    const fn = (_e, s) => cb(s);
+    ipcRenderer.on('update:status', fn);
+    return () => ipcRenderer.removeListener('update:status', fn);
+  },
   onOutputClosed: (cb) => {
     const fn = (_e, id) => cb(id);
     ipcRenderer.on('output:closed', fn);

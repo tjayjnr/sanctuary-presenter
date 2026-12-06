@@ -6,6 +6,7 @@ import { toast } from '../components/Toast';
 import { useCtl } from './ControlApp';
 import { uid } from '../lib/util';
 import { resolveTheme } from '../lib/themes';
+import { putFile } from '../lib/webmedia';
 
 // One shared audio player so music keeps playing when you switch tabs.
 const player = new Audio();
@@ -45,9 +46,9 @@ export function MediaPanel() {
   const fileRef = useRef<HTMLInputElement>(null);
   const audio = usePlayer();
 
-  const add = (items: Omit<MediaItem, 'id'>[]) => {
+  const add = (items: (Omit<MediaItem, 'id'> & { id?: string })[]) => {
     if (!items.length) return;
-    update((d) => void d.media.push(...items.map((m) => ({ ...m, id: uid('med_') }))));
+    update((d) => void d.media.push(...items.map((m) => ({ ...m, id: m.id ?? uid('med_') }))));
     toast(`Added ${items.length} file${items.length > 1 ? 's' : ''}`);
   };
 
@@ -143,16 +144,22 @@ export function MediaPanel() {
           accept="image/*,video/*,audio/*"
           multiple
           hidden
-          onChange={(e) => {
-            // Browser preview mode only: files are referenced for this session.
-            add(
-              [...(e.target.files ?? [])].map((f) => ({
-                name: f.name.replace(/\.[^.]+$/, ''),
-                kind: f.type.startsWith('video') ? 'video' : f.type.startsWith('audio') ? 'audio' : 'image',
-                url: URL.createObjectURL(f),
-              })),
-            );
+          onChange={async (e) => {
+            // Web version: files are kept in the browser's storage so they survive a reload.
+            const files = [...(e.target.files ?? [])];
             e.target.value = '';
+            const items = [];
+            for (const f of files) {
+              const id = uid('med_');
+              await putFile(id, f).catch(() => toast(`Could not store ${f.name} in the browser`, 'error'));
+              items.push({
+                id,
+                name: f.name.replace(/\.[^.]+$/, ''),
+                kind: (f.type.startsWith('video') ? 'video' : f.type.startsWith('audio') ? 'audio' : 'image') as MediaItem['kind'],
+                url: URL.createObjectURL(f),
+              });
+            }
+            add(items);
           }}
         />
       </div>

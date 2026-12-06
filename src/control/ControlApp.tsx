@@ -17,6 +17,7 @@ import { Toasts, toast } from '../components/Toast';
 import { parseReference } from '../lib/refparser';
 import { useAppearance } from '../lib/appearance';
 import { AppearanceDialog } from './AppearanceDialog';
+import { AboutDialog, useUpdates } from './AboutDialog';
 
 export interface Deck {
   item: ServiceItem;
@@ -67,6 +68,8 @@ export function ControlApp() {
   const [video, setVideo] = useState<LiveState['video']>({ playing: true, seq: 0 });
   const [outputsOpen, setOutputsOpen] = useState(false);
   const [appearanceOpen, setAppearanceOpen] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
+  const updates = useUpdates();
   const outputs = useOutputs();
   useAppearance(lib.settings.uiTheme, lib.settings.uiAccent);
 
@@ -274,6 +277,14 @@ export function ControlApp() {
               <input type="checkbox" checked={lib.settings.clickGoesLive} onChange={(e) => update((d) => void (d.settings.clickGoesLive = e.target.checked))} />
               <span>Click goes live</span>
             </label>
+            {updates.status.state === 'ready' && (
+              <button className="btn sm btn-primary update-pill" onClick={() => setAboutOpen(true)} title="A new version is ready to install">
+                <Icon name="download" /> Update ready
+              </button>
+            )}
+            <button className="icon-btn" onClick={() => setAboutOpen(true)} title="About, updates and backup">
+              <Icon name="sparkle" />
+            </button>
             <button className="icon-btn" onClick={() => setAppearanceOpen(true)} title="Appearance: dark, light, system and more">
               <Icon name="palette" />
             </button>
@@ -308,6 +319,7 @@ export function ControlApp() {
             <TimerPanel />
           </aside>
         </div>
+        {aboutOpen && <AboutDialog updates={updates} onClose={() => setAboutOpen(false)} />}
         {appearanceOpen && <AppearanceDialog onClose={() => setAppearanceOpen(false)} />}
         {outputsOpen && <OutputsDialog outputs={outputs} onClose={() => setOutputsOpen(false)} />}
         <Toasts />

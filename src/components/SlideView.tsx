@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import type { Branding, GivingInfo, LiveState, ScreenAlert, Slide, Theme, TriviaSlide } from '../types';
+import type { Branding, Captions, GivingInfo, LiveState, ScreenAlert, Slide, Theme, TriviaSlide } from '../types';
+import { captionTail } from '../lib/captions';
 import QRCode from 'qrcode';
 import { timerRemaining } from '../lib/live';
 import { fmtTime } from '../lib/util';
@@ -390,10 +391,12 @@ export interface SlideViewProps {
   alert?: ScreenAlert | null;
   /** Livestream overlay: no background, pictures or video, only text (keyed over the stream). */
   transparent?: boolean;
+  /** Live captions to draw over the slide. */
+  captions?: Captions | null;
 }
 
 /** Renders one slide on a 1920x1080 canvas. Used by thumbnails, preview/live monitors and outputs. */
-export function SlideCanvas({ slide, theme, black, hideText, timer, still, muted = true, video, forceLowerThird, showFooter = true, branding, redLetter, alert, transparent }: SlideViewProps) {
+export function SlideCanvas({ slide, theme, black, hideText, timer, still, muted = true, video, forceLowerThird, showFooter = true, branding, redLetter, alert, transparent, captions }: SlideViewProps) {
   if (!theme) return <div className="slide-root" style={{ background: '#000' }} />;
   const lower = forceLowerThird || theme.layout === 'lowerThird';
   const pad = theme.padding;
@@ -452,7 +455,21 @@ export function SlideCanvas({ slide, theme, black, hideText, timer, still, muted
       {!hideText && showFooter && slide?.footer && !lower && <div className="slide-footer">{slide.footer}</div>}
       {showLogo && <LogoBug b={branding!} />}
       {black && <div className="slide-black" />}
+      {captions && <CaptionBar c={captions} />}
       {alert?.text && <AlertOverlay a={alert} />}
+    </div>
+  );
+}
+
+function CaptionBar({ c }: { c: Captions }) {
+  const max = Math.round(150 * (46 / c.size));
+  const orig = c.show !== 'translation' ? captionTail(c.original, c.show === 'both' ? Math.round(max * 0.6) : max) : '';
+  const tr = c.show !== 'original' ? captionTail(c.translated, c.show === 'both' ? Math.round(max * 0.6) : max) : '';
+  if (!orig && !tr) return null;
+  return (
+    <div className={`caption-bar ${c.position}`} style={{ fontSize: c.size }}>
+      {orig && <div>{orig}</div>}
+      {tr && <div className="caption-tr">{tr}</div>}
     </div>
   );
 }

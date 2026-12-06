@@ -21,6 +21,8 @@ import { DEFAULT_SIZES, startDrag, usePanelSizes } from './layout';
 import { Monitors } from './Monitors';
 import { TimerPanel } from './TimerPanel';
 import { AlertPanel } from './AlertPanel';
+import { CaptionPanel } from './CaptionPanel';
+import { useCaptions } from '../lib/captions';
 import { SermonPanel, sermonToPages } from './SermonPanel';
 import { OutputsDialog, toggleOutput, useOutputs } from './OutputsDialog';
 import { Icon } from '../components/Icon';
@@ -238,6 +240,7 @@ export function ControlApp() {
   // ---- Broadcast live state to outputs ----
   const busRef = useRef<ReturnType<typeof createLiveBus> | null>(null);
   const rev = useRef(0);
+  const captions = useCaptions();
   const liveState: LiveState = useMemo(() => {
     const slide = live ? live.slides[live.index] : null;
     return {
@@ -256,8 +259,9 @@ export function ControlApp() {
       redLetter: live?.red ?? false,
       alert,
       sermon: notesOn && sermonPages.length ? { title: svcSermon?.title ?? '', pages: sermonPages, page: Math.min(notesPage, sermonPages.length - 1) } : null,
+      captions,
     };
-  }, [live, flags, timer, stageMessage, video, lib.settings.outputs, branding, logoOn, alert, notesOn, notesPage, sermonPages, svcSermon]);
+  }, [live, flags, timer, stageMessage, video, lib.settings.outputs, branding, logoOn, alert, notesOn, notesPage, sermonPages, svcSermon, captions]);
 
   // Auto-advance (announcement loop): move to the next slide of the live item, back to the first after the last.
   useEffect(() => {
@@ -477,6 +481,7 @@ export function ControlApp() {
             <TimerPanel />
             <SermonPanel />
             <AlertPanel />
+            <CaptionPanel />
           </aside>
           {aiOpen && <AgentPanel onClose={() => setAiOpen(false)} />}
         </div>

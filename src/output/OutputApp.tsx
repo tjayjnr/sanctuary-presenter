@@ -3,6 +3,7 @@ import type { LiveState } from '../types';
 import { createLiveBus, emptyLive, timerRemaining } from '../lib/live';
 import { SlideView } from '../components/SlideView';
 import { fmtTime } from '../lib/util';
+import { captionTail } from '../lib/captions';
 
 function hashParams() {
   return new URLSearchParams(location.hash.split('?')[1] ?? '');
@@ -69,6 +70,7 @@ export function OutputApp() {
         branding={s.branding}
         redLetter={s.redLetter}
         alert={s.alert}
+        captions={s.captions && (outputId() === 'stream' ? s.captions.stream : s.captions.audience) ? s.captions : null}
         className="output-stage"
       />
     </div>
@@ -98,6 +100,12 @@ export function StageApp() {
         <div className={`stage-timer ${timerActive ? '' : 'idle'} ${rem < 60 ? 'warn' : ''} ${rem < 0 ? 'over' : ''}`}>{fmtTime(rem < 0 ? rem : Math.ceil(rem))}</div>
       </div>
       {s.stageMessage && <div className="stage-message">{s.stageMessage}</div>}
+      {s.captions?.stage && (s.captions.original.length > 0 || s.captions.translated.length > 0) && (
+        <div className="stage-captions">
+          {s.captions.show !== 'translation' && <div>{captionTail(s.captions.original, 220)}</div>}
+          {s.captions.show !== 'original' && <div className="caption-tr">{captionTail(s.captions.translated, 220)}</div>}
+        </div>
+      )}
       {s.sermon && (
         <div className="stage-sermon">
           <div className="stage-label">

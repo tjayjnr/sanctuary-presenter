@@ -231,6 +231,20 @@ export interface Team {
   weekly?: { on: boolean; day: number; time: string; lastFired?: string };
 }
 
+export interface Captions {
+  /** Recent finished phrases, oldest first. */
+  original: string[];
+  translated: string[];
+  /** Language name of the translation, e.g. French. */
+  lang: string;
+  show: 'original' | 'translation' | 'both';
+  audience: boolean;
+  stage: boolean;
+  stream: boolean;
+  position: 'bottom' | 'top';
+  size: number;
+}
+
 export interface OutputConfig {
   id: string;
   name: string;
@@ -375,6 +389,8 @@ export interface LiveState {
   alert: ScreenAlert | null;
   /** Sermon notes on the stage display (null when off). */
   sermon: { title: string; pages: string[]; page: number } | null;
+  /** Live captions of what is being said, optionally translated. */
+  captions?: Captions | null;
 }
 
 export interface ScreenAlert {

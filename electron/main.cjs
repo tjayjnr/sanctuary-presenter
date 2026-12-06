@@ -249,6 +249,7 @@ ipcMain.handle('update:install', () => {
   if (autoUpdater && updateState.state === 'ready') autoUpdater.quitAndInstall(false, true);
 });
 ipcMain.handle('screens:list', () => listScreens());
+require('./ai.cjs').register(ipcMain, app);
 ipcMain.handle('output:open', (_e, cfg) => openOutput(cfg));
 ipcMain.handle('output:close', (_e, id) => closeOutput(id));
 ipcMain.handle('output:list', () => [...outputs.keys()]);

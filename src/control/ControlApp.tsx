@@ -18,6 +18,7 @@ import { parseReference } from '../lib/refparser';
 import { useAppearance } from '../lib/appearance';
 import { AppearanceDialog } from './AppearanceDialog';
 import { AboutDialog, useUpdates } from './AboutDialog';
+import { AssistantDialog } from '../ai/AssistantDialog';
 
 export interface Deck {
   item: ServiceItem;
@@ -69,6 +70,7 @@ export function ControlApp() {
   const [outputsOpen, setOutputsOpen] = useState(false);
   const [appearanceOpen, setAppearanceOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
+  const [aiOpen, setAiOpen] = useState(false);
   const updates = useUpdates();
   const outputs = useOutputs();
   useAppearance(lib.settings.uiTheme, lib.settings.uiAccent);
@@ -203,6 +205,11 @@ export function ControlApp() {
   // ---- Keyboard control ----
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setAiOpen((o) => !o);
+        return;
+      }
       const t = e.target as HTMLElement;
       if (t.closest('input, textarea, select, [contenteditable=true]') || document.querySelector('.modal-backdrop')) return;
       if (['ArrowRight', 'ArrowDown', ' ', 'PageDown'].includes(e.key)) {
@@ -282,6 +289,9 @@ export function ControlApp() {
                 <Icon name="download" /> Update ready
               </button>
             )}
+            <button className="btn" onClick={() => setAiOpen(true)} title="AI assistant: slides, lyrics, sermons, scripture, fliers and themes (Ctrl+K)">
+              <Icon name="wand" /> Assistant
+            </button>
             <button className="icon-btn" onClick={() => setAboutOpen(true)} title="About, updates and backup">
               <Icon name="sparkle" />
             </button>
@@ -319,6 +329,7 @@ export function ControlApp() {
             <TimerPanel />
           </aside>
         </div>
+        {aiOpen && <AssistantDialog onClose={() => setAiOpen(false)} />}
         {aboutOpen && <AboutDialog updates={updates} onClose={() => setAboutOpen(false)} />}
         {appearanceOpen && <AppearanceDialog onClose={() => setAppearanceOpen(false)} />}
         {outputsOpen && <OutputsDialog outputs={outputs} onClose={() => setOutputsOpen(false)} />}

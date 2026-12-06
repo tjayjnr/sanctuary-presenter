@@ -46,7 +46,7 @@ export interface Theme {
 
 export interface Slide {
   id: string;
-  kind: 'text' | 'scripture' | 'media' | 'countdown' | 'blank' | 'giving';
+  kind: 'text' | 'scripture' | 'media' | 'countdown' | 'blank' | 'giving' | 'trivia';
   text?: string;
   label?: string;
   reference?: string;
@@ -61,6 +61,31 @@ export interface Slide {
   logo?: boolean;
   /** Giving slides: a copy of the giving details at the time the slide was built. */
   giving?: GivingInfo;
+  trivia?: TriviaSlide;
+}
+
+export interface TriviaQuestion {
+  id: string;
+  category: string;
+  difficulty: 'easy' | 'medium' | 'hard';
+  q: string;
+  answer: string;
+  /** Multiple-choice options (the answer is one of them). Empty for open questions. */
+  choices: string[];
+  ref?: string;
+  custom?: boolean;
+}
+
+/** What a trivia slide shows. */
+export interface TriviaSlide {
+  n: number;
+  total: number;
+  q: string;
+  choices: string[];
+  answer: string;
+  ref?: string;
+  reveal: boolean;
+  category: string;
 }
 
 export interface GivingMethod {
@@ -143,6 +168,7 @@ export type ServiceItem =
   | { id: string; type: 'countdown'; seconds: number; label: string; themeId?: string; style?: TextStyle; notes?: string; logo?: boolean }
   | { id: string; type: 'slides'; title: string; body: string; themeId?: string; style?: TextStyle; notes?: string; logo?: boolean }
   | { id: string; type: 'giving'; themeId?: string; style?: TextStyle; notes?: string; logo?: boolean }
+  | { id: string; type: 'trivia'; title: string; questionIds: string[]; themeId?: string; style?: TextStyle; notes?: string; logo?: boolean }
   | { id: string; type: 'header'; title: string; notes?: string; logo?: boolean };
 
 export interface Service {
@@ -203,6 +229,8 @@ export interface Library {
   currentServiceId: string;
   media: MediaItem[];
   settings: Settings;
+  /** Trivia questions the church wrote itself. */
+  trivia?: TriviaQuestion[];
   /** Which bundled hymnal has been merged into the song library. */
   hymnalVersion?: number;
 }

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import type { Library, ServiceItem, Slide, TextStyle, Theme } from '../types';
+import type { Library, ServiceItem, Slide, TextStyle, Theme, TriviaQuestion } from '../types';
+import { TRIVIA_BANK } from '../lib/triviaBank';
 import { BOOKS, formatRef, getVerses, loadBible, validateRef, type BibleData } from '../lib/bible';
 import { songSlides } from '../lib/songs';
 import { resolveTheme } from '../lib/themes';
@@ -21,6 +22,8 @@ export function itemTitle(item: ServiceItem, lib: Library): string {
       return item.title || 'Slides';
     case 'giving':
       return lib.settings.giving?.title || 'Giving';
+    case 'trivia':
+      return item.title || 'Bible trivia';
     case 'header':
       return item.title;
   }
@@ -120,9 +123,24 @@ export function buildSlidesSync(item: ServiceItem, lib: Library, bible?: BibleDa
         .map((text, i) => ({ id: `${item.id}-${i}`, kind: 'text' as const, text, label: `Slide ${i + 1}` }));
     case 'giving':
       return [{ id: item.id, kind: 'giving', label: 'Giving', giving: structuredClone(lib.settings.giving) }];
+    case 'trivia': {
+      // Each question gets two slides: the question, then the answer (shown only when the operator moves on to it).
+      const qs = item.questionIds.map((id) => findTrivia(id, lib)).filter((q): q is TriviaQuestion => !!q);
+      return qs.flatMap((q, i) => {
+        const base = { n: i + 1, total: qs.length, q: q.q, choices: q.choices, answer: q.answer, ref: q.ref, category: q.category };
+        return [
+          { id: `${item.id}-${q.id}-q`, kind: 'trivia' as const, label: `Question ${i + 1}`, trivia: { ...base, reveal: false }, notes: `Answer: ${q.answer}${q.ref ? ` (${q.ref})` : ''}` },
+          { id: `${item.id}-${q.id}-a`, kind: 'trivia' as const, label: `Answer ${i + 1}`, trivia: { ...base, reveal: true } },
+        ];
+      });
+    }
     case 'header':
       return [];
   }
+}
+
+export function findTrivia(id: string, lib: Library): TriviaQuestion | undefined {
+  return lib.trivia?.find((q) => q.id === id) ?? TRIVIA_BANK.find((q) => q.id === id);
 }
 
 /** Whether the church logo shows on this item's slides: the item's own choice, else the branding defaults. */
@@ -134,13 +152,14 @@ export function itemShowsLogo(item: ServiceItem, lib: Library): boolean {
   if (item.type === 'scripture') return b.onScripture;
   if (item.type === 'slides') return b.onSlides;
   if (item.type === 'giving') return b.onGiving;
+  if (item.type === 'trivia') return b.onSlides;
   return false;
 }
 
 function finish(item: ServiceItem, lib: Library, slides: Slide[]): Slide[] {
   const logo = itemShowsLogo(item, lib);
   if (!item.notes && !logo) return slides;
-  return slides.map((s) => ({ ...s, ...(item.notes ? { notes: item.notes } : {}), ...(logo ? { logo: true } : {}) }));
+  return slides.map((s) => ({ ...s, ...(item.notes ? { notes: s.notes ? `${s.notes}\n${item.notes}` : item.notes } : {}), ...(logo ? { logo: true } : {}) }));
 }
 
 export async function buildSlides(item: ServiceItem, lib: Library): Promise<Slide[]> {

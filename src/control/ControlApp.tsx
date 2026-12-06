@@ -9,6 +9,7 @@ import { BiblePanel } from './BiblePanel';
 import { MediaPanel } from './MediaPanel';
 import { ThemesPanel } from './ThemesPanel';
 import { MusicPanel } from './MusicPanel';
+import { TriviaPanel } from './TriviaPanel';
 import { SlideGrid } from './SlideGrid';
 import { Bin } from './Bin';
 import { DEFAULT_SIZES, startDrag, usePanelSizes } from './layout';
@@ -68,7 +69,7 @@ export interface Ctl {
 const CtlContext = createContext<Ctl>(null!);
 export const useCtl = () => useContext(CtlContext);
 
-type Tab = 'service' | 'songs' | 'bible' | 'media' | 'music' | 'themes';
+type Tab = 'service' | 'songs' | 'bible' | 'media' | 'music' | 'trivia' | 'themes';
 
 export function ControlApp() {
   const lib = useLib();
@@ -310,6 +311,7 @@ export function ControlApp() {
     { id: 'bible', label: 'Bible', icon: 'book', key: 'F3' },
     { id: 'media', label: 'Media', icon: 'image', key: '' },
     { id: 'music', label: 'Music', icon: 'headphones', key: '' },
+    { id: 'trivia', label: 'Trivia', icon: 'help', key: '' },
     { id: 'themes', label: 'Themes', icon: 'palette', key: '' },
   ];
 
@@ -385,7 +387,7 @@ export function ControlApp() {
             </button>
           </div>
         </header>
-        <div className={`main ${aiOpen ? 'with-agent' : ''}`} style={{ gridTemplateColumns: `${sizes.left}px 1fr ${sizes.right}px${aiOpen ? ' 400px' : ''}` }}>
+        <div className={`main ${aiOpen ? 'with-agent' : ''}`} style={{ ['--left-w' as string]: `${sizes.left}px`, ['--right-w' as string]: `${sizes.right}px` }}>
           <aside className="sidebar">
             <div className="sidebar-title">{tabs.find((t) => t.id === tab)?.label}</div>
             <div className="sidebar-body">
@@ -394,6 +396,7 @@ export function ControlApp() {
               {tab === 'bible' && <BiblePanel />}
               {tab === 'media' && <MediaPanel />}
               {tab === 'music' && <MusicPanel />}
+              {tab === 'trivia' && <TriviaPanel />}
               {tab === 'themes' && <ThemesPanel />}
             </div>
           </aside>

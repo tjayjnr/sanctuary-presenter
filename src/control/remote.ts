@@ -10,6 +10,7 @@ export interface RemoteStatus {
   pin: string;
   urls: string[];
   clients: number;
+  overlay: { key: string; base: string; lan: string[]; clients: number } | null;
 }
 
 declare global {
@@ -19,6 +20,10 @@ declare global {
       start(port?: number): Promise<RemoteStatus>;
       stop(): Promise<RemoteStatus>;
       push(state: unknown): void;
+      pushLive(state: unknown): void;
+      startOverlay(): Promise<RemoteStatus>;
+      stopOverlay(): Promise<RemoteStatus>;
+      newOverlayKey(): Promise<RemoteStatus>;
       onCommand(cb: (c: RemoteCmd) => void): () => void;
     };
   }

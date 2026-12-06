@@ -279,6 +279,7 @@ export function ControlApp() {
   }, []);
   useEffect(() => {
     busRef.current?.send({ type: 'state', state: liveState });
+    window.spRemote?.pushLive(liveState);
   }, [liveState]);
 
   // ---- Keyboard control ----

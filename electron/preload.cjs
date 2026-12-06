@@ -72,6 +72,10 @@ contextBridge.exposeInMainWorld('spRemote', {
   start: (port) => ipcRenderer.invoke('remote:start', port),
   stop: () => ipcRenderer.invoke('remote:stop'),
   push: (state) => ipcRenderer.send('remote:state', state),
+  pushLive: (state) => ipcRenderer.send('overlay:live', state),
+  startOverlay: () => ipcRenderer.invoke('overlay:start'),
+  stopOverlay: () => ipcRenderer.invoke('overlay:stop'),
+  newOverlayKey: () => ipcRenderer.invoke('overlay:newKey'),
   onCommand: (cb) => {
     const fn = (_e, c) => cb(c);
     ipcRenderer.on('remote:cmd', fn);

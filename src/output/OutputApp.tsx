@@ -4,9 +4,23 @@ import { createLiveBus, emptyLive, timerRemaining } from '../lib/live';
 import { SlideView } from '../components/SlideView';
 import { fmtTime } from '../lib/util';
 
+function hashParams() {
+  return new URLSearchParams(location.hash.split('?')[1] ?? '');
+}
+
 function useLiveState() {
   const [state, setState] = useState<LiveState>(emptyLive);
   useEffect(() => {
+    // Opened by OBS or another program through the app's local server: follow the live feed over HTTP.
+    const key = hashParams().get('key');
+    if (key) {
+      const es = new EventSource(`/api/live?key=${encodeURIComponent(key)}`);
+      es.onmessage = (e) => {
+        const s = JSON.parse(e.data || '{}');
+        if (s && s.outputs) setState(s);
+      };
+      return () => es.close();
+    }
     const bus = createLiveBus((m) => m.type === 'state' && setState(m.state));
     bus.send({ type: 'hello' });
     const retry = setInterval(() => bus.send({ type: 'hello' }), 3000);
@@ -30,13 +44,18 @@ function useHideCursor() {
   }, []);
 }
 
-/** Audience screen: projector / TV. */
+/** Audience screen: projector / TV. Also the livestream overlay (with lower=1, transparent=1). */
 export function OutputApp() {
   useHideCursor();
   const s = useLiveState();
   const cfg = s.outputs.find((o) => o.id === outputId());
+  const q = hashParams();
+  const transparent = q.get('transparent') === '1';
+  useEffect(() => {
+    document.body.classList.toggle('overlay-body', transparent);
+  }, [transparent]);
   return (
-    <div className="output-root" onDoubleClick={() => document.documentElement.requestFullscreen?.().catch(() => {})}>
+    <div className={`output-root ${transparent ? 'transparent' : ''}`} onDoubleClick={() => document.documentElement.requestFullscreen?.().catch(() => {})}>
       <SlideView
         slide={s.slide}
         theme={s.theme}
@@ -45,7 +64,8 @@ export function OutputApp() {
         timer={s.timer}
         video={s.video}
         muted={!cfg?.audio}
-        forceLowerThird={cfg?.lowerThird}
+        forceLowerThird={q.get('lower') === '1' || cfg?.lowerThird}
+        transparent={transparent}
         branding={s.branding}
         redLetter={s.redLetter}
         alert={s.alert}

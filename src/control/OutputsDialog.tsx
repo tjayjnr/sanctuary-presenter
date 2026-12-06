@@ -5,6 +5,7 @@ import { Modal } from '../components/Modal';
 import { Icon } from '../components/Icon';
 import { toast } from '../components/Toast';
 import { uid } from '../lib/util';
+import type { RemoteStatus } from './remote';
 
 const popups = new Map<string, Window>();
 
@@ -207,7 +208,59 @@ export function OutputsDialog({ outputs, onClose }: { outputs: ReturnType<typeof
           </button>
           <span className="muted small">Send the same slides to several screens, or add a stage display for the worship team and preacher.</span>
         </div>
+        <OverlaySection />
       </div>
     </Modal>
+  );
+}
+
+/** Livestream overlay for OBS / vMix: a browser source address with a see-through background. */
+function OverlaySection() {
+  const sp = window.spRemote;
+  const [st, setSt] = useState<RemoteStatus | null>(null);
+  const [lan, setLan] = useState(false);
+  useEffect(() => {
+    if (!sp) return;
+    void sp.status().then(setSt);
+    const t = setInterval(() => void sp.status().then(setSt), 4000);
+    return () => clearInterval(t);
+  }, [sp]);
+  const ov = st?.overlay;
+  const base = ov ? (lan && ov.lan[0] ? ov.lan[0] : ov.base) : '';
+  const links = ov
+    ? [
+        { label: 'Lyrics lower third', url: `${base}#/output?id=stream&key=${ov.key}&lower=1&transparent=1` },
+        { label: 'Full slides, see-through', url: `${base}#/output?id=stream&key=${ov.key}&transparent=1` },
+        { label: 'Full slides with backgrounds', url: `${base}#/output?id=stream&key=${ov.key}` },
+      ]
+    : [];
+  return (
+    <div className="overlay-box">
+      <h3>Livestream overlay (OBS, vMix, Streamlabs)</h3>
+      {!sp ? (
+        <p className="muted small">In the browser version, tick “Livestream lower third” on an output above and capture that window with a green-screen (chroma key) filter. The Windows app also gives you a see-through browser source address.</p>
+      ) : (
+        <>
+          <p className="muted small">Lyrics and scripture appear over your camera with no green screen. In OBS: Sources, +, Browser, paste an address below, set width 1920 and height 1080.</p>
+          <label className="check">
+            <input type="checkbox" checked={!!ov} onChange={async () => setSt(ov ? await sp.stopOverlay() : await sp.startOverlay())} />
+            <span>{ov ? `Overlay is on${ov.clients ? ` (${ov.clients} connected)` : ''}` : 'Turn on the overlay address'}</span>
+          </label>
+          {ov && (
+            <>
+              <label className="check small"><input type="checkbox" checked={lan} onChange={(e) => setLan(e.target.checked)} /> <span>OBS runs on a different computer</span></label>
+              {links.map((l) => (
+                <div key={l.label} className="overlay-url">
+                  <span className="lbl">{l.label}</span>
+                  <code title={l.url}>{l.url}</code>
+                  <button className="btn sm" onClick={() => navigator.clipboard.writeText(l.url).then(() => toast('Address copied. Paste it into a Browser source.'))}><Icon name="copy" size={14} /> Copy</button>
+                </div>
+              ))}
+              <button className="btn sm" onClick={async () => setSt(await sp.newOverlayKey())} title="Old addresses stop working">Make new addresses</button>
+            </>
+          )}
+        </>
+      )}
+    </div>
   );
 }

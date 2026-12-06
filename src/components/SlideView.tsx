@@ -388,13 +388,16 @@ export interface SlideViewProps {
   /** Show the words of Jesus in red. */
   redLetter?: boolean;
   alert?: ScreenAlert | null;
+  /** Livestream overlay: no background, pictures or video, only text (keyed over the stream). */
+  transparent?: boolean;
 }
 
 /** Renders one slide on a 1920x1080 canvas. Used by thumbnails, preview/live monitors and outputs. */
-export function SlideCanvas({ slide, theme, black, hideText, timer, still, muted = true, video, forceLowerThird, showFooter = true, branding, redLetter, alert }: SlideViewProps) {
+export function SlideCanvas({ slide, theme, black, hideText, timer, still, muted = true, video, forceLowerThird, showFooter = true, branding, redLetter, alert, transparent }: SlideViewProps) {
   if (!theme) return <div className="slide-root" style={{ background: '#000' }} />;
   const lower = forceLowerThird || theme.layout === 'lowerThird';
   const pad = theme.padding;
+  if (transparent && (slide?.kind === 'media' || slide?.kind === 'camera')) slide = null;
   const isMedia = (slide?.kind === 'media' && slide.media) || slide?.kind === 'camera';
   const hasText = slide && (slide.kind === 'text' || slide.kind === 'scripture') && slide.text;
   // Lower thirds sit on a transparent/keyable background for livestream overlays.
@@ -407,8 +410,8 @@ export function SlideCanvas({ slide, theme, black, hideText, timer, still, muted
   const boxH = lower ? 330 : H - pad - (showLogo ? bottomPad : pad);
   const vJustify = theme.valign === 'top' ? 'flex-start' : theme.valign === 'bottom' ? 'flex-end' : 'center';
   return (
-    <div className="slide-root">
-      {!isMedia && <Background theme={bgTheme} still={still} muted />}
+    <div className="slide-root" style={transparent ? { background: 'transparent' } : undefined}>
+      {!isMedia && !transparent && <Background theme={bgTheme} still={still} muted />}
       {slide?.kind === 'camera' && slide.camera && (still ? <CameraPlaceholder label={slide.camera.label} /> : <CameraFeed deviceId={slide.camera.deviceId} className="slide-media" />)}
       {isMedia &&
         slide?.kind === 'media' &&

@@ -253,7 +253,7 @@ ipcMain.handle('screens:list', () => listScreens());
 require('./ai.cjs').register(ipcMain, app);
 require('./spotify.cjs').register(ipcMain, app);
 require('./stt.cjs').register(ipcMain, app);
-require('./remote.cjs').register(ipcMain, { getWin: () => controlWin });
+require('./remote.cjs').register(ipcMain, { getWin: () => controlWin, app, dist: DIST, media: mediaDir });
 require('./present.cjs').register(ipcMain, { dialog, getWin: () => controlWin, mediaDir });
 ipcMain.handle('output:open', (_e, cfg) => openOutput(cfg));
 ipcMain.handle('output:close', (_e, id) => closeOutput(id));

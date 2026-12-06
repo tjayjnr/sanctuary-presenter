@@ -817,3 +817,12 @@ code.copy { display: block; margin: 6px 0; padding: 6px 8px; border-radius: 6px;
 .remote-info { flex: 1; min-width: 0; }
 .remote-url { display: block; font-size: 14px; padding: 6px 8px; background: var(--bg3); border-radius: 6px; margin-bottom: 4px; user-select: all; }
 .remote-pin { font-size: 32px; font-weight: 800; letter-spacing: .25em; font-variant-numeric: tabular-nums; }
+
+/* ---------- Livestream overlay (OBS browser source) ---------- */
+html:has(body.overlay-body), body.overlay-body, body.overlay-body #root { background: transparent !important; }
+.output-root.transparent, .output-root.transparent .stage16x9, .output-root.transparent .slide-root { background: transparent !important; }
+.overlay-box { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-top: 14px; }
+.overlay-box h3 { margin: 0 0 6px; font-size: 14px; }
+.overlay-url { display: flex; gap: 6px; align-items: center; margin: 6px 0; }
+.overlay-url code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; padding: 6px 8px; background: var(--bg3); border-radius: 6px; }
+.overlay-url .lbl { width: 150px; font-size: 12px; color: var(--muted); flex: none; }

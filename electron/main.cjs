@@ -5,6 +5,7 @@ const path = require('node:path');
 const fs = require('node:fs');
 const { pathToFileURL } = require('node:url');
 const crypto = require('node:crypto');
+const { Readable } = require('node:stream');
 
 // ---- Software updates (installed app only) ----
 // Updates download quietly in the background and are only installed when the operator clicks
@@ -40,8 +41,32 @@ const DIST = path.join(__dirname, '..', 'dist');
 
 protocol.registerSchemesAsPrivileged([
   { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } },
-  { scheme: 'media', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, bypassCSP: true } },
+  { scheme: 'media', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, bypassCSP: true, corsEnabled: true } },
 ]);
+
+const MIME = { '.wav': 'audio/wav', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.aac': 'audio/aac', '.ogg': 'audio/ogg', '.flac': 'audio/flac', '.mp4': 'video/mp4', '.m4v': 'video/mp4', '.webm': 'video/webm', '.mov': 'video/quicktime', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.pdf': 'application/pdf' };
+/** Serves a media file with byte ranges (so audio and video can seek and report their length) and CORS
+ *  (so Web Audio, used by the band stem mixer, can read it). */
+async function serveFile(file, range) {
+  let st;
+  try {
+    st = await fs.promises.stat(file);
+  } catch {
+    return new Response('Not found', { status: 404 });
+  }
+  const headers = { 'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream', 'Accept-Ranges': 'bytes', 'Access-Control-Allow-Origin': '*' };
+  const size = st.size;
+  const m = range && /bytes=(\d*)-(\d*)/.exec(range);
+  if (m && size > 0) {
+    let start = m[1] ? Number(m[1]) : size - Number(m[2]);
+    let end = m[1] && m[2] ? Math.min(Number(m[2]), size - 1) : size - 1;
+    start = Math.max(0, start);
+    if (start > end || start >= size) return new Response(null, { status: 416, headers: { ...headers, 'Content-Range': `bytes */${size}` } });
+    const body = Readable.toWeb(fs.createReadStream(file, { start, end }));
+    return new Response(body, { status: 206, headers: { ...headers, 'Content-Range': `bytes ${start}-${end}/${size}`, 'Content-Length': String(end - start + 1) } });
+  }
+  return new Response(Readable.toWeb(fs.createReadStream(file)), { status: 200, headers: { ...headers, 'Content-Length': String(size) } });
+}
 
 let controlWin = null;
 const outputs = new Map(); // outputId -> BrowserWindow
@@ -289,12 +314,11 @@ app.whenReady().then(() => {
     if (!file.startsWith(DIST)) return new Response('Not found', { status: 404 });
     return net.fetch(pathToFileURL(file).toString());
   });
-  protocol.handle('media', (req) => {
+  protocol.handle('media', async (req) => {
     const { pathname } = new URL(req.url);
     const file = path.normalize(path.join(mediaDir(), decodeURIComponent(pathname)));
     if (!file.startsWith(mediaDir())) return new Response('Not found', { status: 404 });
-    // Pass range headers through so videos can seek.
-    return net.fetch(pathToFileURL(file).toString(), { headers: req.headers });
+    return serveFile(file, req.headers.get('range'));
   });
 
   createControlWindow();

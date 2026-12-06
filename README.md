@@ -47,7 +47,7 @@ The desktop app checks for updates on start-up (✦ menu → Check for updates).
 - **Remote**: control slides from any phone on the church Wi‑Fi (PIN protected).
 - **Livestream**: Screens → Livestream overlay gives OBS/vMix a see-through browser source (lyrics lower third or full slides).
 - **Live captions**: what the preacher says appears on screen, optionally translated into another language (uses your AI key).
-- **Band** (toolbar): a separate window for the worship team with click, pads that follow the song key, and loops (including highlife and afrobeat). Tempo is manual (type or tap) or automatic (listens to the room). Silent until you switch it on.
+- **Band** (toolbar): a separate window for the worship team with click, pads that follow the song key, and loops (including highlife and afrobeat). Tempo is manual (type or tap) or automatic (listens to the room). Silent until you switch it on. **AI stems**: pick a song file the church owns and split it into vocals, drums, bass and keys/other on the computer (HT-Demucs model, downloaded once, about 170 MB), then play it back as a multitrack with mute, solo, volume, tempo and key change.
 - **Lights**: stage lighting over Art-Net or sACN, with scenes and fades that can follow the service (USB DMX works through QLC+).
 - **Songs → Usage report**: which songs were shown and how often, for CCLI reporting, as a spreadsheet.
 

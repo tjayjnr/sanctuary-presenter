@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { BandEngine, KEYS, LOOP_STYLES, micEnergy, parseKey, type EngineState, type LoopStyle } from './engine';
 import { estimateTempo, median, onsetEnvelope, tapTempo } from './tempo';
 import { useLiveState } from '../output/OutputApp';
+import { MultitrackCard } from './MultitrackCard';
 
 const PREFS = 'sanctuary-band';
 type Mode = 'manual' | 'auto';
@@ -245,6 +246,8 @@ export function BandApp() {
             <span className="muted small">{style.perBeat === 3 ? 'Triplet feel' : 'Straight feel'} · follows the tempo</span>
           </div>
         </section>
+
+        <MultitrackCard on={on} master={p.master} bandBpm={p.bpm} setBandBpm={bpm} />
 
         <section className="band-card">
           <div className="band-head"><h2>Output</h2></div>

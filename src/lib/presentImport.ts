@@ -11,6 +11,7 @@ declare global {
       read(file: string): Promise<Uint8Array>;
       convert(file: string): Promise<{ images?: string[]; pdf?: Uint8Array; none?: boolean; via?: string }>;
       saveBytes(name: string, bytes: Uint8Array): Promise<string>;
+      deleteMedia?(url: string): Promise<boolean>;
     };
   }
 }

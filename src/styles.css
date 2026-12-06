@@ -922,3 +922,16 @@ body.simple-mode .btn.sm { font-size: 14px; }
 .light-level .num { text-align: right; font-variant-numeric: tabular-nums; }
 .bad-row td { background: rgba(240,80,80,.12); }
 .usage-table input, .usage-table select { width: 100%; }
+.band-wide { grid-column: 1 / -1; }
+.stem-job { background: var(--bg3); border-radius: 10px; padding: 10px 12px; }
+.stem-bar { height: 8px; border-radius: 4px; background: var(--bg4); overflow: hidden; margin-top: 8px; }
+.stem-bar span { display: block; height: 100%; background: var(--accent); transition: width .3s; }
+.stem-layout { display: grid; grid-template-columns: 240px 1fr; gap: 14px; }
+.stem-list { display: flex; flex-direction: column; gap: 6px; max-height: 320px; overflow: auto; }
+.stem-list button { text-align: left; display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line2); background: var(--bg3); color: var(--text); cursor: pointer; }
+.stem-list button.active { border-color: var(--accent); }
+.stem-player { display: flex; flex-direction: column; gap: 10px; }
+.stem-player .grow { flex: 1; }
+.stem-mixer { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.stem-strip { background: var(--bg3); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
+.stem-strip input[type=range] { width: 100%; }

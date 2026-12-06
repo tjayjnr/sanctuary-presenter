@@ -98,6 +98,15 @@ function register(ipcMain, { dialog, getWin, mediaDir }) {
     await fs.promises.writeFile(path.join(mediaDir(), stored), Buffer.from(bytes));
     return `media://local/${encodeURIComponent(stored)}`;
   });
+  // Remove a file the app saved earlier (only inside the media folder).
+  ipcMain.handle('media:delete', async (_e, url) => {
+    const m = /^media:\/\/local\/(.+)$/.exec(String(url || ''));
+    if (!m) return false;
+    const file = path.normalize(path.join(mediaDir(), decodeURIComponent(m[1])));
+    if (!file.startsWith(mediaDir() + path.sep)) return false;
+    await fs.promises.unlink(file).catch(() => {});
+    return true;
+  });
 }
 
 module.exports = { register };

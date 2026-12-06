@@ -65,6 +65,7 @@ contextBridge.exposeInMainWorld('spPresent', {
   read: (file) => ipcRenderer.invoke('present:read', file),
   convert: (file) => ipcRenderer.invoke('present:convert', file),
   saveBytes: (name, bytes) => ipcRenderer.invoke('media:saveBytes', name, bytes),
+  deleteMedia: (url) => ipcRenderer.invoke('media:delete', url),
 });
 
 // Phone remote: a LAN web page that can move slides. Off until switched on.

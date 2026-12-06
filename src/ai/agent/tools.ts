@@ -110,6 +110,8 @@ function buildItem(input: Record<string, unknown>): ServiceItem {
       return { id, type: 'header', title: String(input.title || 'Section'), notes };
     case 'countdown':
       return { id, type: 'countdown', seconds: Math.max(10, Math.round(Number(input.minutes || 5) * 60)), label: String(input.title || 'Service starts in'), themeId, notes };
+    case 'giving':
+      return { id, type: 'giving', themeId, notes };
     case 'media':
       if (!getLib().media.some((m) => m.id === input.media_id)) throw new ToolError(`No media with id ${input.media_id}. Use list_media.`);
       return { id, type: 'media', mediaId: String(input.media_id), notes };
@@ -127,7 +129,7 @@ const insertAt = (items: ServiceItem[], pos: unknown, add: ServiceItem[]) => {
 // ---------- tools ----------
 
 const itemTypeSchema = {
-  type: { type: 'string', enum: ['song', 'scripture', 'slides', 'header', 'countdown', 'media'], description: 'Kind of service item' },
+  type: { type: 'string', enum: ['song', 'scripture', 'slides', 'header', 'countdown', 'media', 'giving'], description: 'Kind of service item. giving = offering slide with the church\'s saved giving details (mobile money, bank, QR codes)' },
   song_id: str('For type song: id from search_songs or create_song'),
   reference: str('For type scripture: e.g. "Psalm 23" or "Romans 8:28-39"'),
   version: str('For scripture: Bible version id (default: the app setting)'),

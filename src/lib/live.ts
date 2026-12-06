@@ -19,6 +19,7 @@ export const emptyLive = (): LiveState => ({
   branding: null,
   redLetter: false,
   alert: null,
+  sermon: null,
 });
 
 type Msg = { type: 'state'; state: LiveState } | { type: 'hello' };

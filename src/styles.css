@@ -696,3 +696,19 @@ code.copy { display: block; margin: 6px 0; padding: 6px 8px; border-radius: 6px;
 .auto-select { height: 28px; font-size: 12px; min-width: 96px; flex: none; }
 .auto-select.on { border-color: var(--accent); color: var(--text); }
 .chip.danger { border-color: var(--danger-line); color: var(--danger); }
+
+.notes-peek { white-space: pre-wrap; font-size: 12px; color: var(--muted); max-height: 70px; overflow: hidden; border-left: 3px solid var(--accent); padding-left: 8px; }
+.stage-root.with-notes { display: grid; grid-template-columns: 1.15fr 1fr; grid-template-rows: auto auto 1.6fr 1fr auto; column-gap: 2vw; }
+.stage-root.with-notes > .stage-top, .stage-root.with-notes > .stage-message { grid-column: 1 / -1; }
+.stage-root.with-notes > .stage-sermon { grid-column: 1; grid-row: 3 / 6; }
+.stage-root.with-notes > .stage-current, .stage-root.with-notes > .stage-next, .stage-root.with-notes > .stage-notes { grid-column: 2; }
+.stage-root.with-notes .stage-text { font-size: 4.4vh; }
+.stage-root.with-notes .stage-next-text { font-size: 3.2vh; }
+.stage-sermon { border: 1px solid #2a3350; background: #0a0f1e; border-radius: 1.4vh; padding: 2.4vh 2.4vw; overflow: hidden; }
+.stage-sermon-text { font-size: 4.6vh; line-height: 1.35; white-space: pre-wrap; font-weight: 600; }
+.stage-root.with-notes > .stage-top { grid-row: 1; }
+.stage-root.with-notes > .stage-message { grid-row: 2; }
+.stage-root.with-notes > .stage-current { grid-row: 3; }
+.stage-root.with-notes > .stage-next { grid-row: 4; }
+.stage-root.with-notes > .stage-notes { grid-row: 5; }
+.stage-root.with-notes { row-gap: 2vh; }

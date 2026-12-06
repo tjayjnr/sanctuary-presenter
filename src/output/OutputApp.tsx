@@ -71,13 +71,21 @@ export function StageApp() {
     cur?.kind === 'media' ? `[${cur.media?.kind === 'video' ? 'Video' : 'Picture'}] ${cur.label ?? ''}` : cur?.kind === 'countdown' ? 'Countdown on screen' : plain(cur?.kind === 'giving' ? 'Giving slide on screen' : cur?.text ?? '');
   const nextText = s.next ? (s.next.kind === 'media' ? `[Media] ${s.next.label ?? ''}` : plain(s.next.text ?? '')) : '';
   return (
-    <div className="stage-root">
+    <div className={`stage-root ${s.sermon ? 'with-notes' : ''}`}>
       <div className="stage-top">
         <div className="stage-clock">{now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</div>
         <div className="stage-item">{s.itemTitle}</div>
         <div className={`stage-timer ${timerActive ? '' : 'idle'} ${rem < 60 ? 'warn' : ''} ${rem < 0 ? 'over' : ''}`}>{fmtTime(rem < 0 ? rem : Math.ceil(rem))}</div>
       </div>
       {s.stageMessage && <div className="stage-message">{s.stageMessage}</div>}
+      {s.sermon && (
+        <div className="stage-sermon">
+          <div className="stage-label">
+            {s.sermon.title || 'Sermon notes'} · page {s.sermon.page + 1} of {s.sermon.pages.length}
+          </div>
+          <div className="stage-sermon-text">{s.sermon.pages[s.sermon.page]}</div>
+        </div>
+      )}
       <div className="stage-current">
         {cur?.label && <div className="stage-label">{cur.label}</div>}
         <div className="stage-text">{s.black ? '(screen is black)' : curText}</div>

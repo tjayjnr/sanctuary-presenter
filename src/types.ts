@@ -188,6 +188,8 @@ export interface Service {
   name: string;
   date: string; // yyyy-mm-dd
   items: ServiceItem[];
+  /** The preacher's notes for this service; pages separated by a line with --- */
+  sermon?: { title: string; speaker?: string; notes: string };
 }
 
 export interface OutputConfig {
@@ -276,6 +278,8 @@ export interface LiveState {
   redLetter: boolean;
   /** Message shown over everything on the audience screens (nursery call, emergency…). */
   alert: ScreenAlert | null;
+  /** Sermon notes on the stage display (null when off). */
+  sermon: { title: string; pages: string[]; page: number } | null;
 }
 
 export interface ScreenAlert {

@@ -16,6 +16,7 @@ import { DEFAULT_SIZES, startDrag, usePanelSizes } from './layout';
 import { Monitors } from './Monitors';
 import { TimerPanel } from './TimerPanel';
 import { AlertPanel } from './AlertPanel';
+import { SermonPanel, sermonToPages } from './SermonPanel';
 import { OutputsDialog, toggleOutput, useOutputs } from './OutputsDialog';
 import { Icon } from '../components/Icon';
 import { Toasts, toast } from '../components/Toast';
@@ -65,6 +66,8 @@ export interface Ctl {
   setPreviewRed(on: boolean): void;
   alert: ScreenAlert | null;
   setAlert(a: ScreenAlert | null): void;
+  notes: { on: boolean; page: number; pages: string[] };
+  setNotes(p: Partial<{ on: boolean; page: number }>): void;
   /** Seconds between automatic slide changes on the live item (0 = off). */
   auto: number;
   setAuto(s: number): void;
@@ -90,6 +93,8 @@ export function ControlApp() {
   const [video, setVideo] = useState<LiveState['video']>({ playing: true, seq: 0 });
   const [alert, setAlert] = useState<ScreenAlert | null>(null);
   const [auto, setAuto] = useState(0);
+  const [notesOn, setNotesOn] = useState(false);
+  const [notesPage, setNotesPage] = useState(0);
   const [outputsOpen, setOutputsOpen] = useState(false);
   const [appearanceOpen, setAppearanceOpen] = useState(false);
   const [brandingOpen, setBrandingOpen] = useState(false);
@@ -220,6 +225,8 @@ export function ControlApp() {
   }, []);
 
   const branding = useBranding();
+  const svcSermon = lib.services.find((x) => x.id === lib.currentServiceId)?.sermon;
+  const sermonPages = useMemo(() => sermonToPages(svcSermon?.notes ?? ''), [svcSermon?.notes]);
 
   // ---- Broadcast live state to outputs ----
   const busRef = useRef<ReturnType<typeof createLiveBus> | null>(null);
@@ -241,8 +248,9 @@ export function ControlApp() {
       branding: logoOn ? branding : null,
       redLetter: live?.red ?? false,
       alert,
+      sermon: notesOn && sermonPages.length ? { title: svcSermon?.title ?? '', pages: sermonPages, page: Math.min(notesPage, sermonPages.length - 1) } : null,
     };
-  }, [live, flags, timer, stageMessage, video, lib.settings.outputs, branding, logoOn, alert]);
+  }, [live, flags, timer, stageMessage, video, lib.settings.outputs, branding, logoOn, alert, notesOn, notesPage, sermonPages, svcSermon]);
 
   // Auto-advance (announcement loop): move to the next slide of the live item, back to the first after the last.
   useEffect(() => {
@@ -320,6 +328,11 @@ export function ControlApp() {
     logoOn,
     alert,
     setAlert,
+    notes: { on: notesOn, page: Math.min(notesPage, Math.max(0, sermonPages.length - 1)), pages: sermonPages },
+    setNotes: (p) => {
+      if (p.on !== undefined) setNotesOn(p.on);
+      if (p.page !== undefined) setNotesPage(Math.max(0, Math.min(p.page, sermonPages.length - 1)));
+    },
     auto,
     setAuto,
     restyle,
@@ -445,6 +458,7 @@ export function ControlApp() {
           <aside className="rightcol">
             <Monitors />
             <TimerPanel />
+            <SermonPanel />
             <AlertPanel />
           </aside>
           {aiOpen && <AgentPanel onClose={() => setAiOpen(false)} />}

@@ -130,6 +130,10 @@ export interface Song {
   arrangement: string;
   linesPerSlide: number;
   themeId?: string;
+  /** Which collection or hymnal the song came from, e.g. "Twi hymns" (used to filter the list). */
+  collection?: string;
+  /** Hymn number in its collection, if any. */
+  number?: string;
   updatedAt: number;
 }
 

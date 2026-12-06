@@ -7,7 +7,7 @@ import { SlideView } from '../components/SlideView';
 import { toast } from '../components/Toast';
 import { useCtl } from './ControlApp';
 import { songSlides, parseSections } from '../lib/songs';
-import { parseSongFile } from '../lib/songImport';
+import { formatPastedLyrics, parseSongCollection, parseSongFile, songFromPaste } from '../lib/songImport';
 import { allThemes, resolveTheme } from '../lib/themes';
 import { uid } from '../lib/util';
 
@@ -16,19 +16,24 @@ export function SongsPanel() {
   const ctl = useCtl();
   const [q, setQ] = useState('');
   const [editing, setEditing] = useState<Song | null>(null);
+  const [pasting, setPasting] = useState(false);
+  const [coll, setColl] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
+  const collections = useMemo(() => [...new Set(lib.songs.map((x) => x.collection ?? (x.ccli || x.copyright ? '' : '')).filter(Boolean))].sort() as string[], [lib.songs]);
 
   const songs = useMemo(() => {
     const s = q.trim().toLowerCase();
-    const list = [...lib.songs].sort((a, b) => a.title.localeCompare(b.title));
+    const list = [...lib.songs].filter((x) => !coll || x.collection === coll).sort((a, b) => (coll && a.number && b.number ? Number(a.number) - Number(b.number) : a.title.localeCompare(b.title)));
     if (!s) return list;
-    return list.filter((x) => x.title.toLowerCase().includes(s) || x.author.toLowerCase().includes(s) || x.text.toLowerCase().includes(s));
-  }, [lib.songs, q]);
+    return list.filter((x) => x.number === s || x.title.toLowerCase().includes(s) || x.author.toLowerCase().includes(s) || x.text.toLowerCase().includes(s));
+  }, [lib.songs, q, coll]);
 
   const asItem = (song: Song): ServiceItem => ({ id: `lib-${song.id}`, type: 'song', songId: song.id });
 
   const importFiles = async (files: { name: string; text: string }[]) => {
-    const imported = files.map((f) => parseSongFile(f.name, f.text)).filter((s): s is Song => !!s && !!s.text.trim());
+    const imported = files
+      .flatMap((f) => (/\.(json|csv)$/i.test(f.name) ? parseSongCollection(f.name, f.text) : [parseSongFile(f.name, f.text)]))
+      .filter((s): s is Song => !!s && !!s.text.trim());
     if (!imported.length) return toast('No lyrics found in those files', 'error');
     update((d) => void d.songs.push(...imported));
     toast(`Imported ${imported.length} song${imported.length > 1 ? 's' : ''}`);
@@ -42,6 +47,18 @@ export function SongsPanel() {
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search title, author or lyrics" />
         </div>
       </div>
+      {collections.length > 0 && (
+        <div className="panel-head" style={{ paddingTop: 0 }}>
+          <select className="grow" value={coll} onChange={(e) => setColl(e.target.value)}>
+            <option value="">All songs ({lib.songs.length})</option>
+            {collections.map((c) => (
+              <option key={c} value={c}>
+                {c} ({lib.songs.filter((x) => x.collection === c).length})
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
       <div className="list">
         {songs.length === 0 && <div className="empty">No songs found.</div>}
         {songs.map((s) => (
@@ -53,7 +70,10 @@ export function SongsPanel() {
           >
             <Icon name="music" />
             <div className="row-title">
-              <div>{s.title}</div>
+              <div>
+                {s.number && coll && <span className="muted">{s.number}. </span>}
+                {s.title}
+              </div>
               {s.author && <div className="row-sub">{s.author}</div>}
             </div>
             <span className="row-actions">
@@ -78,16 +98,19 @@ export function SongsPanel() {
           className="btn sm"
           title="Import song files: CCLI SongSelect .txt, OpenLyrics .xml (OpenLP and others), OpenSong"
           onClick={async () => {
-            if (window.sp) importFiles(await window.sp.openTextFiles({ title: 'Import lyric files', filters: [{ name: 'Song files (SongSelect .txt, OpenLyrics .xml, OpenSong)', extensions: ['txt', 'xml', '*'] }] }));
+            if (window.sp) importFiles(await window.sp.openTextFiles({ title: 'Import lyric files', filters: [{ name: 'Song files (SongSelect .txt, OpenLyrics .xml, OpenSong, hymnal .json/.csv)', extensions: ['txt', 'xml', 'json', 'csv', '*'] }] }));
             else fileRef.current?.click();
           }}
         >
           <Icon name="upload" /> Import
         </button>
+        <button className="btn sm" title="Paste lyrics from anywhere; verses and chorus are worked out for you" onClick={() => setPasting(true)}>
+          <Icon name="copy" /> Paste
+        </button>
         <input
           ref={fileRef}
           type="file"
-          accept=".txt,.xml,text/plain,application/xml"
+          accept=".txt,.xml,.json,.csv,text/plain,application/xml,application/json,text/csv"
           multiple
           hidden
           onChange={async (e) => {
@@ -98,6 +121,7 @@ export function SongsPanel() {
         />
       </div>
       {editing && <SongEditor song={editing} onClose={() => setEditing(null)} />}
+      {pasting && <PasteSong collections={collections} onClose={() => setPasting(false)} onDone={(song) => (setPasting(false), setEditing(song))} />}
     </div>
   );
 }
@@ -233,4 +257,65 @@ export function SongEditor({ song, onClose }: { song: Song; onClose: () => void 
 function confirmDelete(name: string) {
   // window.confirm is synchronous and safe in Electron's control window.
   return window.confirm(`Delete "${name}"? This removes it from every service plan.`);
+}
+
+function PasteSong({ collections, onClose, onDone }: { collections: string[]; onClose: () => void; onDone: (s: Song) => void }) {
+  const [title, setTitle] = useState('');
+  const [author, setAuthor] = useState('');
+  const [collection, setCollection] = useState('');
+  const [raw, setRaw] = useState('');
+  const preview = raw.trim() ? formatPastedLyrics(raw) : '';
+  return (
+    <Modal
+      title="Paste a song"
+      wide
+      onClose={onClose}
+      footer={
+        <>
+          <span className="muted small grow">Next you can check the slides and fix anything before saving.</span>
+          <button className="btn" onClick={onClose}>
+            Cancel
+          </button>
+          <button
+            className="btn btn-primary"
+            disabled={!raw.trim()}
+            onClick={() => onDone(songFromPaste(title || raw.trim().split('\n')[0].replace(/^\d+[.)]\s*/, '').slice(0, 60), raw, { author, collection: collection.trim() || undefined }))}
+          >
+            Continue
+          </button>
+        </>
+      }
+    >
+      <div className="field-row">
+        <label className="field">
+          <span>Title</span>
+          <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Taken from the first line if empty" autoFocus />
+        </label>
+        <label className="field">
+          <span>Artist or writer</span>
+          <input value={author} onChange={(e) => setAuthor(e.target.value)} />
+        </label>
+        <label className="field">
+          <span>Collection (optional)</span>
+          <input value={collection} onChange={(e) => setCollection(e.target.value)} list="song-colls" placeholder="Ghana gospel, Yoruba hymns…" />
+          <datalist id="song-colls">
+            {collections.map((c) => (
+              <option key={c} value={c} />
+            ))}
+          </datalist>
+        </label>
+      </div>
+      <div className="paste-grid">
+        <label className="field">
+          <span>Paste the lyrics (leave a blank line between verses)</span>
+          <textarea rows={16} value={raw} onChange={(e) => setRaw(e.target.value)} placeholder={'Verse one lines…\n\nChorus lines…\n\nVerse two lines…\n\nChorus lines…'} />
+        </label>
+        <div className="field">
+          <span>How it will be split</span>
+          <pre className="paste-preview">{preview || 'Verses and the chorus appear here.'}</pre>
+        </div>
+      </div>
+      <p className="muted small">Works in any language: English, Twi, Ga, Ewe, Yoruba, Igbo, Hausa, Pidgin and more. Only add songs your church has the right to project (for example with a CCLI licence).</p>
+    </Modal>
+  );
 }

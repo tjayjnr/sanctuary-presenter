@@ -120,7 +120,31 @@ async function saveImage(app, { name, dataUrl }) {
   return `media://local/${encodeURIComponent(file)}`;
 }
 
+// One step of the agent conversation. The control window builds the request (messages + tool
+// definitions) and runs the tools itself; this only adds the key and makes the call.
+async function callAgent(app, { provider, body }) {
+  if (provider === 'openai') {
+    const OpenAI = require('openai');
+    const client = new (OpenAI.default || OpenAI)({ apiKey: needKey(app, 'openai') });
+    return JSON.parse(JSON.stringify(await client.responses.create({ ...body, stream: false })));
+  }
+  const Anthropic = require('@anthropic-ai/sdk');
+  const client = new (Anthropic.default || Anthropic)({ apiKey: needKey(app, 'anthropic') });
+  return JSON.parse(
+    JSON.stringify(
+      await client.beta.messages.create({ ...body, stream: false, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' }),
+    ),
+  );
+}
+
 function register(ipcMain, app) {
+  ipcMain.handle('ai:call', async (_e, req) => {
+    try {
+      return { ok: true, data: await callAgent(app, req) };
+    } catch (e) {
+      return { ok: false, error: friendly(e) };
+    }
+  });
   ipcMain.handle('ai:saveImage', (_e, req) => saveImage(app, req));
   ipcMain.handle('ai:keys', () => keyStatus(app));
   ipcMain.handle('ai:setKey', (_e, { provider, key }) => {

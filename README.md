@@ -39,7 +39,7 @@ The desktop app checks for updates on start-up (✦ menu → Check for updates).
 - **Themes:** 13 built-in themes including motion backgrounds. Duplicate any theme to customise fonts, colours, backgrounds (colour, gradient, motion, picture, video), text boxes, lower thirds and the scripture reference style.
 - **Outputs:** any number of audience screens, plus stage displays showing current and next slide, clock, countdown, notes and messages. Audience outputs can be set to a green-screen lower third for livestream keying.
 - **Media:** pictures, fliers and videos show full screen; music files play from the operator PC.
-- **AI assistant** (**Assistant** button or **Ctrl+K**): uses your own Claude (Anthropic) or ChatGPT (OpenAI) API key. Makes slides, cleans up and splits pasted lyrics (never changes the words), writes sermon outlines that go into the service with stage notes, finds scriptures by topic (verse text always comes from the built-in Bibles), designs event fliers for the screen and social media (optional AI background picture with an OpenAI key), designs slide themes, and answers planning questions. In the desktop app keys are encrypted by Windows and calls are made from the main process; in the web version keys stay in that browser.
+- **AI assistant** (**Assistant** button or **Ctrl+K**): a side panel that works like an AI coding assistant, but for your service. Type what you need ("build next Sunday's service with three hymns about grace and Psalm 23", "make a calm communion theme and use it for all songs", "design a flier for youth night") and it does the work in the app with its tools, showing each step. **Auto** mode makes changes straight away; **Ask first** asks before each change. Going live and deleting always ask. Every request can be undone with one click. Uses your own Claude (Anthropic) or ChatGPT (OpenAI) API key; in the desktop app keys are encrypted by Windows and calls are made from the main process, in the web version keys stay in that browser. Design studios for fliers, themes, lyrics and sermons are one click away in the panel.
 
 Your library is saved in `%APPDATA%\Sanctuary Presenter\library.json` (with a `.bak` backup), and imported media in the `media` folder next to it.
 
@@ -50,7 +50,7 @@ electron/        main process (windows, screens, storage, media protocol) and pr
 src/control/     operator window: service, songs, Bible, media, themes, slide grid, monitors, timer
 src/output/      audience and stage display windows
 src/components/  slide renderer (shared by thumbnails, monitors and outputs), icons, modal
-src/ai/          AI assistant: provider client, task prompts/schemas, flier renderer, dialogs (keys/calls in electron/ai.cjs)
+src/ai/          AI assistant: agent loop + app tools (src/ai/agent), provider client, flier renderer, studios (keys/calls in electron/ai.cjs)
 src/lib/         Bible data + reference parser, song parser, themes, store, live channel
 public/bibles/   compact Bible JSON (regenerate with scripts/prepare-bibles.mjs)
 ```
